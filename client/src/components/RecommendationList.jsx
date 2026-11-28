@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import { formatPrice } from '../utils/format.js';
 import CompareButton from './CompareButton.jsx';
 import FavoriteButton from './FavoriteButton.jsx';
+import CriteriaBars from './CriteriaBars.jsx';
 
 function scoreColor(score) {
   if (score >= 70) return 'bg-success';
@@ -62,10 +63,18 @@ export default function RecommendationList({ result, method, highlightIds = [], 
                 <div className={`progress-bar ${scoreColor(p.score)}`} style={{ width: `${p.score}%` }} />
               </div>
             )}
-            <div className="small fw-semibold mb-1 mt-2">Pourquoi ce choix :</div>
-            <ul className="small mb-2">
-              {p.reasons.map((r) => <li key={r}>{r}</li>)}
-            </ul>
+            <div className={compact ? '' : 'row g-3 mt-1'}>
+              <div className={compact ? '' : 'col-md-7'}>
+                <div className="small fw-semibold mb-1 mt-2">Pourquoi ce choix :</div>
+                <ul className="small mb-2 reasons">
+                  {p.reasons.map((r) => <li key={r}>{r}</li>)}
+                </ul>
+              </div>
+              <div className={compact ? 'mb-2' : 'col-md-5'}>
+                <div className="small fw-semibold mb-1 mt-2">Profil (sur 100)</div>
+                <CriteriaBars criteria={p.criteria} />
+              </div>
+            </div>
             <div className="d-flex flex-wrap gap-2 align-items-center">
               <Link to={`/phones/${p.id}`} className="btn btn-sm btn-outline-primary">Voir la fiche</Link>
               <CompareButton id={p.id} />

@@ -7,6 +7,7 @@ import { api } from '../api.js';
 import { formatPrice } from '../utils/format.js';
 import { bestIndexes } from '../utils/compare.js';
 import { useCompare } from '../context/CompareContext.jsx';
+import Loader from '../components/Loader.jsx';
 
 // [libellé, valeur brute, affichage, règle « meilleur »]
 const ROWS = [
@@ -51,7 +52,7 @@ export default function Compare() {
     return () => { cancelled = true; };
   }, [ids]);
 
-  if (!phones) return <p className="text-muted">Chargement…</p>;
+  if (!phones) return <Loader />;
 
   if (phones.length < 2) {
     return (
