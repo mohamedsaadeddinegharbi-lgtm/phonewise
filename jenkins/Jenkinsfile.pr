@@ -1,0 +1,114 @@
+// Pipeline 1 : BUILD & SMOKE sur Pull Request vers dev.
+// Job Jenkins : Multibranch Pipeline "phonewise-pr" (découverte des Pull Requests uniquement).
+// Objectif : vérifier rapidement qu'une branche feature peut être fusionnée dans dev.
+def common = null
+def STAGES = ['Checkout', 'Setup', 'Build (Node 22)', 'Build (Node 24)', 'Run (Docker)', 'Smoke Test', 'Archive Artifacts', 'Cleanup']
+
+// Seules les PR qui ciblent dev sont construites (les PR dev -> main sont ignorées)
+def prToDev() {
+    return env.CHANGE_TARGET == 'dev'
+}
+
+pipeline {
+    agent any
+
+    options {
+        timestamps()
+        skipDefaultCheckout(true)
+        disableConcurrentBuilds()
+        timeout(time: 30, unit: 'MINUTES')
+        buildDiscarder(logRotator(numToKeepStr: '20'))
+    }
+
+    environment {
+        COMPOSE_PROJECT_NAME = "phonewise-pr${env.CHANGE_ID}-${env.BUILD_NUMBER}"
+        APP_PORT   = '5001'
+        IMG_NODE22 = "phonewise-ci:pr${env.CHANGE_ID}-${env.BUILD_NUMBER}-node22"
+        IMG_NODE24 = "phonewise-ci:pr${env.CHANGE_ID}-${env.BUILD_NUMBER}-node24"
+        APP_IMAGE  = "phonewise-ci:pr${env.CHANGE_ID}-${env.BUILD_NUMBER}-node22"
+        JWT_SECRET = "ci-${env.BUILD_TAG}"
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                script {
+                    if (!prToDev()) {
+                        echo "PR #${env.CHANGE_ID} cible '${env.CHANGE_TARGET}' : ce pipeline ne traite que les PR vers dev."
+                        currentBuild.result = 'NOT_BUILT'
+                        return
+                    }
+                    echo "Pull Request #${env.CHANGE_ID} : ${env.CHANGE_BRANCH} -> ${env.CHANGE_TARGET} (${env.CHANGE_TITLE})"
+                    def scmVars = checkout scm
+                    env.GIT_COMMIT = scmVars.GIT_COMMIT
+                    bat 'if exist reports rmdir /s /q reports'
+                    bat 'mkdir reports'
+                    bat 'git log -1 --pretty=format:"%%h - %%s" > reports\\commit.txt & type reports\\commit.txt'
+                    common = load 'jenkins/common.groovy'
+                    common.results['Checkout'] = 'PASSED'
+                }
+            }
+        }
+
+        stage('Setup') {
+            when { expression { prToDev() } }
+            steps { script { common.track('Setup') { common.setup() } } }
+        }
+
+        stage('Build') {
+            when { expression { prToDev() } }
+            parallel {
+                stage('Build (Node 22)') {
+                    steps { script { common.track('Build (Node 22)') { common.buildImage('22', env.IMG_NODE22) } } }
+                }
+                stage('Build (Node 24)') {
+                    steps { script { common.track('Build (Node 24)') { common.buildImage('24', env.IMG_NODE24) } } }
+                }
+            }
+        }
+
+        stage('Run (Docker)') {
+            when { expression { prToDev() } }
+            steps { script { common.track('Run (Docker)') { common.runApp() } } }
+        }
+
+        stage('Smoke Test') {
+            when { expression { prToDev() } }
+            steps { script { common.track('Smoke Test') { common.smokeTest() } } }
+        }
+
+        stage('Archive Artifacts') {
+            when { expression { prToDev() } }
+            steps {
+                script {
+                    common.track('Archive Artifacts') {
+                        common.writeReport('Build & Smoke (Pull Request vers dev)', STAGES)
+                        archiveArtifacts artifacts: 'reports/**', fingerprint: true
+                    }
+                }
+            }
+        }
+
+        stage('Cleanup') {
+            when { expression { prToDev() } }
+            steps { script { common.track('Cleanup') { common.cleanup([env.IMG_NODE22, env.IMG_NODE24]) } } }
+        }
+    }
+
+    post {
+        always {
+            script {
+                if (common) {
+                    if (common.results['Cleanup'] != 'PASSED') {
+                        common.cleanup([env.IMG_NODE22, env.IMG_NODE24])
+                        common.results['Cleanup'] = 'PASSED (post)'
+                    }
+                    common.writeReport('Build & Smoke (Pull Request vers dev)', STAGES)
+                    archiveArtifacts artifacts: 'reports/**', allowEmptyArchive: true
+                }
+            }
+        }
+        success { echo 'PIPELINE PR : PASSED - la PR peut etre fusionnee dans dev' }
+        failure { echo 'PIPELINE PR : FAILED - ne pas fusionner, consulter reports/pipeline-report.txt' }
+    }
+}

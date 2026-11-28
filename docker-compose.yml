@@ -1,0 +1,47 @@
+# Lancement de PhoneWise avec sa base MySQL : docker compose up -d --build
+# Les variables ${...} ont une valeur par défaut ; le pipeline Jenkins les redéfinit
+# (image à tester, port, nom du projet) pour que plusieurs builds ne se gênent pas.
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-rootpw}
+      MYSQL_DATABASE: phonewise
+      MYSQL_USER: phonewise
+      MYSQL_PASSWORD: ${DB_PASSWORD:-phonewise}
+    volumes:
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uphonewise -p$$MYSQL_PASSWORD --silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    networks:
+      - phonewise-net
+
+  app:
+    image: ${APP_IMAGE:-phonewise:local}
+    build: .
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_USER: phonewise
+      DB_PASSWORD: ${DB_PASSWORD:-phonewise}
+      DB_NAME: phonewise
+      JWT_SECRET: ${JWT_SECRET:-change-me-in-production}
+    ports:
+      - "${APP_PORT:-5000}:5000"
+    depends_on:
+      db:
+        condition: service_healthy   # l'API ne démarre qu'une fois MySQL prêt
+    restart: unless-stopped
+    networks:
+      - phonewise-net
+
+volumes:
+  db-data:
+
+networks:
+  phonewise-net:
+    driver: bridge

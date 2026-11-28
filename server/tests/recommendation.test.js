@@ -1,0 +1,88 @@
+// Tests du moteur de recommandation (fonction pure : pas de base de données nécessaire)
+process.env.JWT_SECRET = 'test-secret';
+jest.mock('../config/db', () => ({ query: jest.fn() }));
+
+const request = require('supertest');
+const jwt = require('jsonwebtoken');
+const db = require('../config/db');
+const app = require('../app');
+const { recommend, validatePreferences } = require('../services/recommendationService');
+
+const phone = (id, overrides) => ({
+  id, brand: 'B', model: `P${id}`, os: 'Android', price_tnd: 1000, release_year: 2024, ram_gb: 8,
+  storage_gb: 128, battery_mah: 5000, main_camera_mp: 50, screen_inches: 6.5, refresh_rate_hz: 120, has_5g: 0,
+  ...overrides,
+});
+
+const catalogue = [
+  phone(1, { model: 'Photo', main_camera_mp: 200, battery_mah: 4000, price_tnd: 1500 }),
+  phone(2, { model: 'Endurance', main_camera_mp: 12, battery_mah: 6000, price_tnd: 900 }),
+  phone(3, { model: 'Cher', price_tnd: 5000, ram_gb: 12, has_5g: 1, os: 'iOS' }),
+  phone(4, { model: 'Basique', ram_gb: 3, storage_gb: 64, battery_mah: 4500, main_camera_mp: 13, price_tnd: 400 }),
+];
+
+const prefs = (body) => validatePreferences(body).prefs;
+
+describe('validatePreferences', () => {
+  it('applique un poids par défaut de 3', () => {
+    expect(prefs({}).weights.camera).toBe(3);
+  });
+
+  it('refuse un poids hors de 0..5', () => {
+    expect(validatePreferences({ weights: { camera: 9 } }).error).toMatch(/camera/);
+  });
+
+  it('refuse un budget négatif', () => {
+    expect(validatePreferences({ budget: -10 }).error).toBeDefined();
+  });
+});
+
+describe('recommend', () => {
+  it('respecte les contraintes de budget, de système et de 5G', () => {
+    const r = recommend(catalogue, prefs({ budget: 1600, os: 'Android' }));
+    expect(r.results.map((p) => p.model)).not.toContain('Cher');
+    expect(r.candidates).toBe(3);
+    expect(recommend(catalogue, prefs({ require5g: true })).results.map((p) => p.model)).toEqual(['Cher']);
+  });
+
+  it('classe d’abord le meilleur appareil photo quand la photo est prioritaire', () => {
+    const r = recommend(catalogue, prefs({ weights: { camera: 5, performance: 0, battery: 0, display: 0, storage: 0, price: 0 } }));
+    expect(r.results[0].model).toBe('Photo');
+    expect(r.results[0].reasons.join(' ')).toMatch(/200 MP/);
+  });
+
+  it('classe d’abord la meilleure batterie quand l’autonomie est prioritaire', () => {
+    const r = recommend(catalogue, prefs({ weights: { battery: 5, performance: 0, camera: 0, display: 0, storage: 0, price: 0 } }));
+    expect(r.results[0].model).toBe('Endurance');
+  });
+
+  it('produit des scores entre 0 et 100, triés par ordre décroissant', () => {
+    const { results } = recommend(catalogue, prefs({}));
+    results.forEach((p) => { expect(p.score).toBeGreaterThanOrEqual(0); expect(p.score).toBeLessThanOrEqual(100); });
+    const scores = results.map((p) => p.score);
+    expect([...scores].sort((a, b) => b - a)).toEqual(scores);
+  });
+
+  it('renvoie une liste vide si aucun téléphone ne respecte le budget', () => {
+    expect(recommend(catalogue, prefs({ budget: 100 })).results).toEqual([]);
+  });
+});
+
+describe('POST /api/recommendations', () => {
+  it('exige une connexion (401)', async () => {
+    const res = await request(app).post('/api/recommendations').send({});
+    expect(res.status).toBe(401);
+  });
+
+  it('renvoie le top des recommandations', async () => {
+    db.query.mockResolvedValueOnce([catalogue]);
+    const token = jwt.sign({ id: 1, username: 'u', role: 'user' }, 'test-secret');
+    const res = await request(app)
+      .post('/api/recommendations')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ budget: 2000, weights: { camera: 5 } });
+    expect(res.status).toBe(200);
+    expect(res.body.results.length).toBeLessThanOrEqual(5);
+    expect(res.body.results[0]).toHaveProperty('reasons');
+  });
+});

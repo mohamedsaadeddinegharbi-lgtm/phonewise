@@ -1,0 +1,53 @@
+// Centralise tous les appels au back-end.
+// Le jeton JWT est ajouté automatiquement dans l'en-tête Authorization.
+const AUTH_KEY = 'phonewise_auth';
+
+export function getStoredAuth() {
+  try {
+    return JSON.parse(localStorage.getItem(AUTH_KEY)) || null;
+  } catch {
+    return null;
+  }
+}
+
+export function storeAuth(auth) {
+  if (auth) localStorage.setItem(AUTH_KEY, JSON.stringify(auth));
+  else localStorage.removeItem(AUTH_KEY);
+}
+
+async function request(path, { method = 'GET', body } = {}) {
+  const headers = { 'Content-Type': 'application/json' };
+  const token = getStoredAuth()?.token;
+  if (token) headers.Authorization = `Bearer ${token}`;
+
+  const res = await fetch(`/api${path}`, {
+    method,
+    headers,
+    body: body ? JSON.stringify(body) : undefined,
+  });
+
+  if (res.status === 204) return null;
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const error = new Error(data.message || `Erreur ${res.status}`);
+    error.status = res.status;
+    throw error;
+  }
+  return data;
+}
+
+export const api = {
+  login: (credentials) => request('/auth/login', { method: 'POST', body: credentials }),
+  register: (credentials) => request('/auth/register', { method: 'POST', body: credentials }),
+  getPhones: (filters = {}) => {
+    const params = new URLSearchParams(Object.entries(filters).filter(([, v]) => v !== '' && v != null));
+    const qs = params.toString();
+    return request(`/phones${qs ? `?${qs}` : ''}`);
+  },
+  getPhone: (id) => request(`/phones/${id}`),
+  createPhone: (phone) => request('/phones', { method: 'POST', body: phone }),
+  updatePhone: (id, phone) => request(`/phones/${id}`, { method: 'PUT', body: phone }),
+  deletePhone: (id) => request(`/phones/${id}`, { method: 'DELETE' }),
+  getBrands: () => request('/brands'),
+  getRecommendations: (preferences) => request('/recommendations', { method: 'POST', body: preferences }),
+};

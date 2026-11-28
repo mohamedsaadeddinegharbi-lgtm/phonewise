@@ -1,0 +1,12 @@
+**/node_modules
+**/dist
+**/.env
+**/coverage
+**/*.log
+.git
+.gitignore
+reports
+jenkins
+scripts
+*.md
+docker-compose.yml
