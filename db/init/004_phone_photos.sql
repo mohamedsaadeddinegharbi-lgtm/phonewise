@@ -28,3 +28,5 @@ UPDATE phones SET image_url = '/images/phones/realme-c67.jpg' WHERE model = 'Rea
 UPDATE phones SET image_url = '/images/phones/realme-note-50.jpg' WHERE model = 'Realme Note 50';
 UPDATE phones SET image_url = '/images/phones/camon-30.jpg' WHERE model = 'Camon 30';
 UPDATE phones SET image_url = '/images/phones/spark-20-pro.jpg' WHERE model = 'Spark 20 Pro';
+UPDATE phones SET image_url = '/images/phones/note-40-pro.jpg' WHERE model = 'Note 40 Pro';
+UPDATE phones SET image_url = '/images/phones/honor-x8b.jpg' WHERE model = 'Honor X8b';
