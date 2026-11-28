@@ -10,13 +10,15 @@ export function FavoritesProvider({ children }) {
   const { isAuthenticated, user } = useAuth();
   const [ids, setIds] = useState(() => new Set());
   const [loading, setLoading] = useState(false);
+  const [ready, setReady] = useState(false); // vrai une fois les favoris chargés avec succès
   const [error, setError] = useState('');
 
   useEffect(() => {
+    setReady(false);
     if (!isAuthenticated) { setIds(new Set()); return; }
     setLoading(true);
     api.getFavorites()
-      .then((phones) => setIds(new Set(phones.map((p) => p.id))))
+      .then((phones) => { setIds(new Set(phones.map((p) => p.id))); setReady(true); })
       .catch(() => setIds(new Set()))
       .finally(() => setLoading(false));
   }, [isAuthenticated, user?.id]);
@@ -41,8 +43,8 @@ export function FavoritesProvider({ children }) {
   }, [ids]);
 
   const value = useMemo(() => ({
-    ids, toggle, loading, error, dismissError: () => setError(''),
-  }), [ids, toggle, loading, error]);
+    ids, toggle, loading, ready, error, dismissError: () => setError(''),
+  }), [ids, toggle, loading, ready, error]);
 
   return <FavoritesContext.Provider value={value}>{children}</FavoritesContext.Provider>;
 }

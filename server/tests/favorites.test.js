@@ -26,12 +26,14 @@ describe('API des favoris', () => {
     expect(db.query.mock.calls[0][1]).toEqual([42]); // l'id vient du jeton, pas du client
   });
 
-  it('POST ajoute un favori (INSERT IGNORE)', async () => {
+  it('POST ajoute un favori (idempotent, sans masquer les erreurs de clé étrangère)', async () => {
     db.query.mockResolvedValueOnce([{ affectedRows: 1 }]);
     const res = await request(app).post('/api/favorites/5').set('Authorization', bearer);
     expect(res.status).toBe(201);
     expect(res.body).toEqual({ phone_id: 5 });
-    expect(db.query.mock.calls[0][0]).toMatch(/INSERT IGNORE/);
+    expect(db.query.mock.calls[0][0]).toMatch(/ON DUPLICATE KEY UPDATE/);
+    // INSERT IGNORE transformerait l'erreur de clé étrangère en simple avertissement (201 au lieu de 404)
+    expect(db.query.mock.calls[0][0]).not.toMatch(/IGNORE/);
     expect(db.query.mock.calls[0][1]).toEqual([42, 5]);
   });
 

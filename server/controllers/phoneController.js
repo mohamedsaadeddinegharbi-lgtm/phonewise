@@ -2,22 +2,23 @@
 const Phone = require('../models/phoneModel');
 
 const OS = { type: 'enum', values: ['Android', 'iOS'], label: 'Système' };
-const positiveInt = (label) => ({ type: 'int', min: 0, label });
-const positiveNumber = (label) => ({ type: 'number', min: 0, label });
+// Bornes maximales = capacité des colonnes MySQL (TINYINT UNSIGNED 255, SMALLINT UNSIGNED 65535, DECIMAL...)
+const positiveInt = (label, max) => ({ type: 'int', min: 0, max, label });
+const positiveNumber = (label, max) => ({ type: 'number', min: 0, max, label });
 
 // Champs d'un téléphone (mêmes noms que les colonnes de la table phones)
 const PHONE_FIELDS = {
   brand_id: { type: 'int', min: 1, label: 'Marque' },
   model: { type: 'string', minLength: 1, maxLength: 100, label: 'Modèle' },
   os: OS,
-  price_tnd: positiveNumber('Prix'),
+  price_tnd: positiveNumber('Prix', 99999999.99),
   release_year: { type: 'int', min: 2000, max: 2100, label: 'Année de sortie' },
-  ram_gb: positiveInt('RAM'),
-  storage_gb: positiveInt('Stockage'),
-  battery_mah: positiveInt('Batterie'),
-  main_camera_mp: positiveInt('Appareil photo'),
-  screen_inches: positiveNumber('Écran'),
-  refresh_rate_hz: positiveInt('Taux de rafraîchissement'),
+  ram_gb: positiveInt('RAM', 255),
+  storage_gb: positiveInt('Stockage', 65535),
+  battery_mah: positiveInt('Batterie', 65535),
+  main_camera_mp: positiveInt('Appareil photo', 65535),
+  screen_inches: positiveNumber('Écran', 99.9),
+  refresh_rate_hz: positiveInt('Taux de rafraîchissement', 65535),
   has_5g: { type: 'boolean', label: '5G' },
   image_url: { type: 'string', maxLength: 255, label: 'Image' },
 };
@@ -32,7 +33,7 @@ const phoneSchemas = {
   listQuery: {
     brand: { type: 'string', maxLength: 50, label: 'Marque' },
     os: OS,
-    maxPrice: positiveNumber('Budget maximum'),
+    maxPrice: positiveNumber('Budget maximum', 99999999.99),
     q: { type: 'string', maxLength: 100, label: 'Recherche' },
     ids: { type: 'intList', max: 3, label: 'Téléphones à comparer' },
   },

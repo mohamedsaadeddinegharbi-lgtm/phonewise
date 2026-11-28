@@ -172,3 +172,22 @@ describe('Filtre ids (comparateur)', () => {
     expect(res.body).toEqual([]);
   });
 });
+
+describe('Bornes des caractéristiques (colonnes MySQL)', () => {
+  const create = (extra) => request(app).post('/api/phones').set('Authorization', `Bearer ${token('admin')}`)
+    .send({ brand_id: 1, model: 'X', os: 'Android', price_tnd: 500, ...extra });
+
+  it.each([
+    ['ram_gb', 300],
+    ['storage_gb', 70000],
+    ['battery_mah', 70000],
+    ['main_camera_mp', 70000],
+    ['screen_inches', 100],
+    ['refresh_rate_hz', 70000],
+    ['price_tnd', 100000000],
+  ])('%s = %d → 400 au lieu d’une erreur 500', async (field, value) => {
+    const res = await create({ [field]: value });
+    expect(res.status).toBe(400);
+    expect(res.body.field).toBe(field);
+  });
+});
