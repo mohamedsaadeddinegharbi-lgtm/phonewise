@@ -326,6 +326,17 @@ body {
   border-left-color: var(--pw-accent) !important;
 }
 
+.method-option {
+  line-height: 1.2;
+  padding-top: 0.45rem;
+  padding-bottom: 0.45rem;
+}
+
+.method-option .method-tech {
+  font-size: 0.7rem;
+  opacity: 0.75;
+}
+
 .method-switch .btn {
   flex: 1 1 0;
   font-weight: 600;

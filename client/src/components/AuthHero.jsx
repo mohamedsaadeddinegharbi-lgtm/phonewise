@@ -1,7 +1,7 @@
 // Panneau de présentation affiché à côté des formulaires de connexion et d'inscription.
 const FEATURES = [
   ['🎯', 'Recommandation personnalisée', 'Votre budget, vos priorités : un top 5 expliqué.'],
-  ['⚖️', 'Deux méthodes de décision', 'SAW (somme pondérée) et ELECTRE I (surclassement), comparables côte à côte.'],
+  ['⚖️', 'Deux façons de choisir', '« Meilleur compromis » (SAW) ou « Sans point faible » (ELECTRE I), comparables côte à côte.'],
   ['📊', 'Comparateur', 'Jusqu’à 3 modèles face à face, la meilleure valeur mise en évidence.'],
   ['♥', 'Favoris', 'Gardez de côté les modèles qui vous intéressent.'],
 ];
