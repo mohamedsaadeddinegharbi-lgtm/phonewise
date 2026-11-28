@@ -144,3 +144,31 @@ describe('Validation des entrées', () => {
     expect(res.body.message).toBe('Référence inconnue');
   });
 });
+
+describe('Filtre ids (comparateur)', () => {
+  it('?ids=3,7 → requête IN avec les identifiants', async () => {
+    db.query.mockResolvedValueOnce([[]]);
+    const res = await request(app).get('/api/phones?ids=3,7');
+    expect(res.status).toBe(200);
+    expect(db.query.mock.calls[0][0]).toMatch(/p\.id IN \(\?\)/);
+    expect(db.query.mock.calls[0][1]).toEqual([[3, 7]]);
+  });
+
+  it('espaces et doublons sont tolérés', async () => {
+    db.query.mockResolvedValueOnce([[]]);
+    await request(app).get('/api/phones').query({ ids: ' 3, 3,7' });
+    expect(db.query.mock.calls[0][1]).toEqual([[3, 7]]);
+  });
+
+  it('plus de 3 identifiants ou une valeur non numérique → 400', async () => {
+    expect((await request(app).get('/api/phones?ids=1,2,3,4')).status).toBe(400);
+    expect((await request(app).get('/api/phones?ids=abc')).status).toBe(400);
+  });
+
+  it('identifiant inconnu → 200 avec une liste vide', async () => {
+    db.query.mockResolvedValueOnce([[]]);
+    const res = await request(app).get('/api/phones?ids=999');
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual([]);
+  });
+});

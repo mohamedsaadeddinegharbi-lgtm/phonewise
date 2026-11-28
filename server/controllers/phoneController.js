@@ -34,6 +34,7 @@ const phoneSchemas = {
     os: OS,
     maxPrice: positiveNumber('Budget maximum'),
     q: { type: 'string', maxLength: 100, label: 'Recherche' },
+    ids: { type: 'intList', max: 3, label: 'Téléphones à comparer' },
   },
 };
 

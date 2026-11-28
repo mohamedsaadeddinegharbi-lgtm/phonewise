@@ -15,13 +15,15 @@ const FIELDS = [
   'battery_mah', 'main_camera_mp', 'screen_inches', 'refresh_rate_hz', 'has_5g', 'image_url',
 ];
 
-async function findAll({ brand, os, maxPrice, q } = {}) {
+async function findAll({ brand, os, maxPrice, q, ids } = {}) {
   const where = [];
   const params = [];
   if (brand) { where.push('b.name = ?'); params.push(brand); }
   if (os) { where.push('p.os = ?'); params.push(os); }
   if (maxPrice) { where.push('p.price_tnd <= ?'); params.push(Number(maxPrice)); }
   if (q) { where.push('(p.model LIKE ? OR b.name LIKE ?)'); params.push(`%${q}%`, `%${q}%`); }
+  // Liste d'identifiants (comparateur) : mysql2 remplace « IN (?) » par « IN (3, 7, 12) »
+  if (ids && ids.length) { where.push('p.id IN (?)'); params.push(ids); }
   const sql = `${SELECT_PHONE} ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY p.price_tnd`;
   const [rows] = await db.query(sql, params);
   return rows;
@@ -56,4 +58,4 @@ async function remove(id) {
   return result.affectedRows > 0;
 }
 
-module.exports = { findAll, findById, create, update, remove, FIELDS };
+module.exports = { findAll, findById, create, update, remove, FIELDS, SELECT_PHONE };
