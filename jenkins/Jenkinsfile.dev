@@ -1,0 +1,101 @@
+// Pipeline 2 : BUILD COMPLET, déclenché par chaque push sur la branche dev.
+// Job Jenkins : Multibranch Pipeline "phonewise-dev" (filtre : branche dev uniquement).
+def common = null
+def STAGES = ['Checkout', 'Setup', 'Build (Node 22)', 'Build (Node 24)', 'Test', 'Run (Docker)', 'Smoke Test', 'Archive Artifacts', 'Cleanup']
+
+pipeline {
+    agent any
+
+    options {
+        timestamps()
+        skipDefaultCheckout(true)
+        disableConcurrentBuilds()
+        timeout(time: 30, unit: 'MINUTES')
+        buildDiscarder(logRotator(numToKeepStr: '20'))
+    }
+
+    environment {
+        COMPOSE_PROJECT_NAME = "phonewise-dev-${env.BUILD_NUMBER}"
+        APP_PORT   = '5002'
+        IMG_NODE22 = "phonewise-ci:dev-${env.BUILD_NUMBER}-node22"
+        IMG_NODE24 = "phonewise-ci:dev-${env.BUILD_NUMBER}-node24"
+        APP_IMAGE  = "phonewise-ci:dev-${env.BUILD_NUMBER}-node22"
+        JWT_SECRET = "ci-${env.BUILD_TAG}"
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                script {
+                    def scmVars = checkout scm
+                    env.GIT_COMMIT = scmVars.GIT_COMMIT
+                    bat 'if exist reports rmdir /s /q reports'
+                    bat 'mkdir reports'
+                    bat 'git log -1 --pretty=format:"%%h - %%s" > reports\\commit.txt & type reports\\commit.txt'
+                    common = load 'jenkins/common.groovy'
+                    common.results['Checkout'] = 'PASSED'
+                }
+            }
+        }
+
+        stage('Setup') {
+            steps { script { common.track('Setup') { common.setup() } } }
+        }
+
+        // Parallélisation : la même image est construite avec deux versions de Node en même temps
+        stage('Build') {
+            parallel {
+                stage('Build (Node 22)') {
+                    steps { script { common.track('Build (Node 22)') { common.buildImage('22', env.IMG_NODE22) } } }
+                }
+                stage('Build (Node 24)') {
+                    steps { script { common.track('Build (Node 24)') { common.buildImage('24', env.IMG_NODE24) } } }
+                }
+            }
+        }
+
+        stage('Test') {
+            steps { script { common.track('Test') { common.runTests('22') } } }
+        }
+
+        stage('Run (Docker)') {
+            steps { script { common.track('Run (Docker)') { common.runApp() } } }
+        }
+
+        stage('Smoke Test') {
+            steps { script { common.track('Smoke Test') { common.smokeTest() } } }
+        }
+
+        stage('Archive Artifacts') {
+            steps {
+                script {
+                    common.track('Archive Artifacts') {
+                        common.writeReport('Build complet (push dev)', STAGES)
+                        archiveArtifacts artifacts: 'reports/**', fingerprint: true
+                    }
+                }
+            }
+        }
+
+        stage('Cleanup') {
+            steps { script { common.track('Cleanup') { common.cleanup([env.IMG_NODE22, env.IMG_NODE24]) } } }
+        }
+    }
+
+    post {
+        always {
+            script {
+                if (common) {
+                    if (common.results['Cleanup'] != 'PASSED') {
+                        common.cleanup([env.IMG_NODE22, env.IMG_NODE24])
+                        common.results['Cleanup'] = 'PASSED (post)'
+                    }
+                    common.writeReport('Build complet (push dev)', STAGES)
+                }
+            }
+            archiveArtifacts artifacts: 'reports/**', allowEmptyArchive: true
+        }
+        success { echo 'PIPELINE DEV : PASSED' }
+        failure { echo 'PIPELINE DEV : FAILED - consulter reports/pipeline-report.txt' }
+    }
+}
