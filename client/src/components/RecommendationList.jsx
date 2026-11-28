@@ -6,6 +6,7 @@ import { formatPrice } from '../utils/format.js';
 import CompareButton from './CompareButton.jsx';
 import FavoriteButton from './FavoriteButton.jsx';
 import CriteriaBars from './CriteriaBars.jsx';
+import PhoneThumb from './PhoneThumb.jsx';
 
 function scoreColor(score) {
   if (score >= 70) return 'bg-success';
@@ -33,7 +34,9 @@ export default function RecommendationList({ result, method, highlightIds = [], 
         <div className={`card border-0 shadow-sm mb-3 result-card ${highlightIds.includes(p.id) ? 'result-common' : ''}`} key={p.id}>
           <div className={`card-body ${compact ? 'p-3' : ''}`}>
             <div className="d-flex justify-content-between align-items-start gap-2">
-              <div>
+              <div className="d-flex gap-3 align-items-start">
+                {!compact && <PhoneThumb {...p} size={84} />}
+                <div>
                 <span className={`badge rank-badge ${i === 0 ? 'rank-first' : ''} me-2`}>#{i + 1}</span>
                 <span className="text-muted small">{p.brand}</span>
                 <h3 className={`${compact ? 'h6' : 'h5'} fw-bold mb-1`}>{p.model}</h3>
@@ -41,6 +44,7 @@ export default function RecommendationList({ result, method, highlightIds = [], 
                 <div className="mt-1 d-flex flex-wrap gap-1">
                   {isElectre && p.notOutranked && <span className="badge bg-success">Meilleur choix</span>}
                   {highlightIds.includes(p.id) && <span className="badge bg-info text-dark">Dans les deux classements</span>}
+                </div>
                 </div>
               </div>
               <div className="text-end">

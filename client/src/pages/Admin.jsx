@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../api.js';
 import { formatPrice } from '../utils/format.js';
-import { brandGradient } from '../utils/brand.js';
+import PhoneThumb from '../components/PhoneThumb.jsx';
 import Loader from '../components/Loader.jsx';
 
 export default function Admin() {
@@ -107,7 +107,7 @@ export default function Admin() {
                   <tr key={p.id}>
                     <td>
                       <div className="d-flex align-items-center gap-2">
-                        <span className="brand-dot" style={{ background: brandGradient(p.brand) }} aria-hidden="true" />
+                        <PhoneThumb {...p} size={44} />
                         <div>
                           <div className="fw-semibold">{p.model}</div>
                           <div className="small text-muted">{p.brand}</div>

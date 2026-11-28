@@ -8,6 +8,7 @@ import { formatPrice, resolutionLabel } from '../utils/format.js';
 import { bestIndexes } from '../utils/compare.js';
 import { useCompare } from '../context/CompareContext.jsx';
 import Loader from '../components/Loader.jsx';
+import PhoneThumb from '../components/PhoneThumb.jsx';
 
 // [libellé, valeur brute, affichage, règle « meilleur »]
 const ROWS = [
@@ -84,6 +85,7 @@ export default function Compare() {
                 <th scope="col" className="w-25"><span className="visually-hidden">Caractéristique</span></th>
                 {phones.map((p) => (
                   <th scope="col" key={p.id} className="text-center">
+                    <div className="d-flex justify-content-center mb-2"><PhoneThumb {...p} size={96} /></div>
                     <div className="small text-muted fw-normal">{p.brand}</div>
                     <Link to={`/phones/${p.id}`} className="fw-bold text-decoration-none">{p.model}</Link>
                     <div>

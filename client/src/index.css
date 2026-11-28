@@ -225,35 +225,50 @@ body {
 }
 
 .phone-visual {
-  height: 120px;
+  height: 170px;
   display: grid;
   place-items: center;
   position: relative;
-  color: #fff;
+  background: #fff;
+  border-bottom: 1px solid #eef0f4;
+  overflow: hidden;
 }
 
+.phone-visual img {
+  max-height: 88%;
+  max-width: 82%;
+  object-fit: contain;
+  transition: transform 0.2s ease;
+}
+
+.phone-card:hover .phone-visual img {
+  transform: scale(1.04);
+}
+
+/* Silhouette (modèles sans photo) : un téléphone stylisé aux couleurs de la marque */
 .phone-visual .phone-silhouette {
-  width: 46px;
-  height: 84px;
-  border-radius: 10px;
-  border: 3px solid rgba(255, 255, 255, 0.85);
+  width: 64px;
+  height: 124px;
+  border-radius: 14px;
   display: grid;
   place-items: center;
+  color: #fff;
   font-weight: 800;
-  font-size: 0.85rem;
-  background: rgba(255, 255, 255, 0.12);
+  font-size: 1rem;
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.35), 0 8px 18px rgba(16, 24, 40, 0.15);
 }
 
 .phone-visual.large {
-  height: 220px;
+  height: 300px;
+  border: 1px solid #eef0f4;
   border-radius: var(--pw-radius);
 }
 
 .phone-visual.large .phone-silhouette {
-  width: 80px;
-  height: 150px;
-  border-radius: 16px;
-  font-size: 1.3rem;
+  width: 110px;
+  height: 214px;
+  border-radius: 22px;
+  font-size: 1.5rem;
 }
 
 .phone-visual .badges {
@@ -483,39 +498,8 @@ main.container {
   margin-bottom: 0.15rem;
 }
 
-/* Cartes du catalogue un peu plus compactes */
-.phone-visual {
-  height: 104px;
-}
-
-.phone-visual .phone-silhouette {
-  width: 40px;
-  height: 72px;
-}
 
 /* Photo du téléphone (quand image_url est renseignée) */
-.phone-visual.with-photo {
-  background: #fff;
-  border-bottom: 1px solid #eef0f4;
-}
-
-.phone-visual.with-photo img {
-  max-height: 88%;
-  max-width: 80%;
-  object-fit: contain;
-}
-
-.phone-visual.large.with-photo {
-  border: 1px solid #eef0f4;
-}
-
-.phone-visual.with-photo {
-  height: 150px;
-}
-
-.phone-visual.large.with-photo {
-  height: 280px;
-}
 
 .img-preview {
   max-height: 70px;
@@ -533,4 +517,32 @@ main.container {
 
 .minimums summary {
   cursor: pointer;
+}
+
+/* Vignette téléphone (résultats, comparateur, administration) */
+.phone-thumb {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  background: #fff;
+  border: 1px solid #eef0f4;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.phone-thumb img {
+  max-width: 88%;
+  max-height: 88%;
+  object-fit: contain;
+}
+
+.phone-thumb.fallback span {
+  width: 42%;
+  height: 78%;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 0.6rem;
+  font-weight: 800;
 }
