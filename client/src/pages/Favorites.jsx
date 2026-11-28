@@ -6,7 +6,7 @@ import PhoneCard from '../components/PhoneCard.jsx';
 import { useFavorites } from '../context/FavoritesContext.jsx';
 
 export default function Favorites() {
-  const { ids, error: toggleError } = useFavorites();
+  const { ids, ready, error: toggleError } = useFavorites();
   const [phones, setPhones] = useState(null);
   const [error, setError] = useState('');
 
@@ -17,8 +17,9 @@ export default function Favorites() {
   if (error) return <div className="alert alert-danger">{error}</div>;
   if (!phones) return <p className="text-muted">Chargement…</p>;
 
-  // Un téléphone retiré (cœur décoché) disparaît tout de suite de la grille
-  const visible = phones.filter((p) => ids.has(p.id));
+  // Un téléphone retiré (cœur décoché) disparaît tout de suite de la grille.
+  // Tant que le contexte des favoris n'est pas chargé, on affiche la liste reçue telle quelle.
+  const visible = ready ? phones.filter((p) => ids.has(p.id)) : phones;
 
   return (
     <>

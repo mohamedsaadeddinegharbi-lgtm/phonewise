@@ -5,15 +5,20 @@ const { SELECT_PHONE } = require('./phoneModel');
 // Téléphones favoris d'un utilisateur, du plus récent au plus ancien
 async function findByUser(userId) {
   const [rows] = await db.query(
-    `${SELECT_PHONE} JOIN favorites f ON f.phone_id = p.id WHERE f.user_id = ? ORDER BY f.created_at DESC`,
+    `${SELECT_PHONE} JOIN favorites f ON f.phone_id = p.id WHERE f.user_id = ? ORDER BY f.created_at DESC, f.phone_id DESC`,
     [userId],
   );
   return rows;
 }
 
-// INSERT IGNORE : ajouter deux fois le même favori ne provoque pas d'erreur (clé primaire user_id + phone_id)
+// Ajouter deux fois le même favori ne provoque pas d'erreur : ON DUPLICATE KEY UPDATE ne fait rien
+// si la paire (user_id, phone_id) existe déjà. On n'utilise pas INSERT IGNORE, qui masquerait aussi
+// l'erreur de clé étrangère d'un téléphone inexistant (fk_fav_phone → 404 dans errorHandler).
 async function add(userId, phoneId) {
-  await db.query('INSERT IGNORE INTO favorites (user_id, phone_id) VALUES (?, ?)', [userId, phoneId]);
+  await db.query(
+    'INSERT INTO favorites (user_id, phone_id) VALUES (?, ?) ON DUPLICATE KEY UPDATE phone_id = phone_id',
+    [userId, phoneId],
+  );
 }
 
 async function remove(userId, phoneId) {
