@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api } from '../api.js';
-import { formatPrice } from '../utils/format.js';
+import { formatPrice, resolutionLabel } from '../utils/format.js';
 import FavoriteButton from '../components/FavoriteButton.jsx';
 import CompareButton from '../components/CompareButton.jsx';
 import PhoneVisual from '../components/PhoneVisual.jsx';
@@ -17,6 +17,7 @@ const SPECS = [
   ['🔋', 'Batterie', (p) => p.battery_mah && `${p.battery_mah} mAh`],
   ['📷', 'Appareil photo', (p) => p.main_camera_mp && `${p.main_camera_mp} MP`],
   ['📱', 'Écran', (p) => p.screen_inches && `${p.screen_inches} pouces`],
+  ['🔍', 'Définition', (p) => resolutionLabel(p.screen_resolution)],
   ['🖥️', 'Rafraîchissement', (p) => p.refresh_rate_hz && `${p.refresh_rate_hz} Hz`],
   ['📶', '5G', (p) => (p.has_5g ? 'Oui' : 'Non')],
 ];
@@ -68,7 +69,7 @@ export default function PhoneDetail() {
         <div className="col-lg-5">
           <div className="card border-0 shadow-sm h-100">
             <div className="card-body p-4">
-              <PhoneVisual brand={phone.brand} os={phone.os} has_5g={phone.has_5g} large />
+              <PhoneVisual brand={phone.brand} model={phone.model} os={phone.os} has_5g={phone.has_5g} image_url={phone.image_url} large />
               <div className="mt-4">
                 <div className="text-muted">{phone.brand}</div>
                 <h1 className="h2 fw-bold mb-1">{phone.model}</h1>

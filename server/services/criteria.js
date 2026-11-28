@@ -63,12 +63,48 @@ const CRITERIA_LABELS = {
   price: 'Prix',
 };
 
+// Définitions d'écran, de la plus basse à la plus haute (HD+ < Full HD+ < Quad HD+)
+const RESOLUTIONS = ['HD', 'FHD', 'QHD'];
+const RESOLUTION_LABELS = { HD: 'HD+', FHD: 'Full HD+', QHD: 'Quad HD+' };
+
+// Exigences minimales possibles : caractéristique → { libellé, unité }
+const MINIMUMS = {
+  storage_gb: { label: 'Stockage', unit: 'Go' },
+  ram_gb: { label: 'RAM', unit: 'Go' },
+  battery_mah: { label: 'Batterie', unit: 'mAh' },
+  refresh_rate_hz: { label: 'Écran', unit: 'Hz' },
+  main_camera_mp: { label: 'Photo', unit: 'MP' },
+};
+
+// Le téléphone respecte-t-il toutes les exigences minimales ?
+function meetsMinimums(p, minimums = {}) {
+  for (const key of Object.keys(MINIMUMS)) {
+    if (minimums[key] !== undefined && !(Number(p[key]) >= minimums[key])) return false;
+  }
+  if (minimums.screen_resolution) {
+    const rank = RESOLUTIONS.indexOf(p.screen_resolution);
+    if (rank < RESOLUTIONS.indexOf(minimums.screen_resolution)) return false;
+  }
+  return true;
+}
+
 // Garde les téléphones qui respectent les contraintes de l'utilisateur
 function applyConstraints(catalogue, prefs) {
   return catalogue.filter((p) =>
     (prefs.budget === undefined || Number(p.price_tnd) <= prefs.budget)
     && (!prefs.os || p.os === prefs.os)
-    && (!prefs.require5g || Boolean(p.has_5g)));
+    && (!prefs.require5g || Boolean(p.has_5g))
+    && meetsMinimums(p, prefs.minimums));
+}
+
+// Phrase d'explication des exigences respectées (ou null s'il n'y en a pas)
+function minimumsReason(prefs) {
+  const m = prefs.minimums || {};
+  const parts = Object.entries(MINIMUMS)
+    .filter(([key]) => m[key] !== undefined)
+    .map(([key, { label, unit }]) => `${label} ≥ ${m[key]} ${unit}`);
+  if (m.screen_resolution) parts.push(`définition ${RESOLUTION_LABELS[m.screen_resolution]} ou plus`);
+  return parts.length ? `Répond à vos exigences : ${parts.join(', ')}` : null;
 }
 
 // Schéma de validation du corps de POST /api/recommendations (voir middleware/validate.js)
@@ -85,6 +121,18 @@ const preferencesSchema = {
   budget: { type: 'number', min: 1, label: 'Budget' },
   os: { type: 'enum', values: ['Android', 'iOS'], label: 'Système' },
   require5g: { type: 'boolean', label: '5G obligatoire' },
+  minimums: {
+    type: 'object',
+    label: 'Exigences minimales',
+    schema: {
+      storage_gb: { type: 'int', min: 0, max: 65535, label: 'Stockage minimum' },
+      ram_gb: { type: 'int', min: 0, max: 255, label: 'RAM minimum' },
+      battery_mah: { type: 'int', min: 0, max: 65535, label: 'Batterie minimum' },
+      refresh_rate_hz: { type: 'int', min: 0, max: 65535, label: 'Fréquence d’écran minimum' },
+      main_camera_mp: { type: 'int', min: 0, max: 65535, label: 'Appareil photo minimum' },
+      screen_resolution: { type: 'enum', values: RESOLUTIONS, label: 'Définition minimum' },
+    },
+  },
   weights: {
     type: 'object',
     label: 'Priorités',
@@ -97,6 +145,7 @@ function normalizePreferences(valid = {}) {
   const prefs = { require5g: valid.require5g === true || valid.require5g === 'true', weights: {} };
   if (valid.budget !== undefined && valid.budget !== '' && valid.budget !== null) prefs.budget = Number(valid.budget);
   if (valid.os) prefs.os = valid.os;
+  if (valid.minimums && Object.keys(valid.minimums).length) prefs.minimums = { ...valid.minimums };
 
   const weights = valid.weights || {};
   for (const c of CRITERIA) {
@@ -116,6 +165,10 @@ module.exports = {
   REASONS,
   scoreCriteria,
   applyConstraints,
+  meetsMinimums,
+  minimumsReason,
+  RESOLUTIONS,
+  RESOLUTION_LABELS,
   preferencesSchema,
   normalizePreferences,
 };

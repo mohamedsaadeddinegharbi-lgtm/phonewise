@@ -3,7 +3,7 @@ import { useState } from 'react';
 
 const EMPTY = {
   brand_id: '', model: '', os: 'Android', price_tnd: '', release_year: '', ram_gb: '',
-  storage_gb: '', battery_mah: '', main_camera_mp: '', screen_inches: '', refresh_rate_hz: '', has_5g: false,
+  storage_gb: '', battery_mah: '', main_camera_mp: '', screen_inches: '', refresh_rate_hz: '', has_5g: false, image_url: '', screen_resolution: '',
 };
 
 const NUMBER_FIELDS = [
@@ -79,6 +79,32 @@ export default function PhoneForm({ initial, brands, onSubmit, submitLabel }) {
           />
         </div>
       ))}
+      <div className="col-md-3">
+        <label className="form-label" htmlFor="screen_resolution">Définition de l’écran</label>
+        <select id="screen_resolution" name="screen_resolution" className="form-select" value={form.screen_resolution} onChange={handleChange}>
+          <option value="">Non renseignée</option>
+          <option value="HD">HD+</option>
+          <option value="FHD">Full HD+</option>
+          <option value="QHD">Quad HD+</option>
+        </select>
+      </div>
+      <div className="col-md-9">
+        <label className="form-label" htmlFor="image_url">Photo (adresse de l’image)</label>
+        <input
+          id="image_url"
+          name="image_url"
+          type="text"
+          maxLength={255}
+          className="form-control"
+          placeholder="/phones/redmi-note-13-pro.jpg ou https://…"
+          value={form.image_url}
+          onChange={handleChange}
+        />
+        <div className="form-text">Laisser vide pour afficher le visuel aux couleurs de la marque.</div>
+      </div>
+      <div className="col-md-3 d-flex align-items-end">
+        {form.image_url && <img src={form.image_url} alt="Aperçu" className="img-preview" />}
+      </div>
       <div className="col-12 form-check ms-2">
         <input id="has_5g" name="has_5g" type="checkbox" className="form-check-input" checked={form.has_5g} onChange={handleChange} />
         <label className="form-check-label" htmlFor="has_5g">Compatible 5G</label>

@@ -492,3 +492,45 @@ main.container {
   width: 40px;
   height: 72px;
 }
+
+/* Photo du téléphone (quand image_url est renseignée) */
+.phone-visual.with-photo {
+  background: #fff;
+  border-bottom: 1px solid #eef0f4;
+}
+
+.phone-visual.with-photo img {
+  max-height: 88%;
+  max-width: 80%;
+  object-fit: contain;
+}
+
+.phone-visual.large.with-photo {
+  border: 1px solid #eef0f4;
+}
+
+.phone-visual.with-photo {
+  height: 150px;
+}
+
+.phone-visual.large.with-photo {
+  height: 280px;
+}
+
+.img-preview {
+  max-height: 70px;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+}
+
+/* Exigences minimales (recommandation) */
+.minimums {
+  background: #f9fafb;
+  border: 1px solid #eef0f4;
+  border-radius: 12px;
+  padding: 0.75rem 0.9rem;
+}
+
+.minimums summary {
+  cursor: pointer;
+}

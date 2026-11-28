@@ -30,8 +30,19 @@ const INITIAL = {
   budget: '',
   os: '',
   require5g: false,
+  minimums: {},
   weights: { performance: 3, camera: 3, battery: 3, display: 3, storage: 3, price: 3 },
 };
+
+// Exigences minimales : chaque liste propose des seuils courants ('' = indifférent)
+const MINIMUM_FIELDS = [
+  { key: 'storage_gb', label: 'Stockage', options: [[64, '64 Go'], [128, '128 Go'], [256, '256 Go'], [512, '512 Go']] },
+  { key: 'ram_gb', label: 'Mémoire vive', options: [[4, '4 Go'], [6, '6 Go'], [8, '8 Go'], [12, '12 Go']] },
+  { key: 'screen_resolution', label: 'Définition', options: [['HD', 'HD+'], ['FHD', 'Full HD+'], ['QHD', 'Quad HD+']] },
+  { key: 'refresh_rate_hz', label: 'Fluidité de l’écran', options: [[90, '90 Hz'], [120, '120 Hz'], [144, '144 Hz']] },
+  { key: 'battery_mah', label: 'Batterie', options: [[4500, '4 500 mAh'], [5000, '5 000 mAh']] },
+  { key: 'main_camera_mp', label: 'Appareil photo', options: [[48, '48 MP'], [50, '50 MP'], [108, '108 MP'], [200, '200 MP']] },
+];
 
 export default function Recommend() {
   const [prefs, setPrefs] = useState(INITIAL);
@@ -41,6 +52,13 @@ export default function Recommend() {
 
   const setWeight = (key, value) => setPrefs({ ...prefs, weights: { ...prefs.weights, [key]: Number(value) } });
   const setThreshold = (key, value) => setPrefs({ ...prefs, thresholds: { ...prefs.thresholds, [key]: Number(value) } });
+  const setMinimum = (key, value) => {
+    const minimums = { ...prefs.minimums };
+    if (value === '') delete minimums[key];
+    else minimums[key] = key === 'screen_resolution' ? value : Number(value);
+    setPrefs({ ...prefs, minimums });
+  };
+  const minimumsCount = Object.keys(prefs.minimums).length;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -121,6 +139,30 @@ export default function Recommend() {
                   onChange={(e) => setPrefs({ ...prefs, require5g: e.target.checked })} />
                 <label className="form-check-label" htmlFor="require5g">5G obligatoire</label>
               </div>
+
+              <details className="mb-4 minimums" open={minimumsCount > 0}>
+                <summary className="fw-semibold">
+                  Exigences minimales
+                  {minimumsCount > 0 && <span className="badge bg-primary ms-2">{minimumsCount}</span>}
+                  <span className="text-muted fw-normal small"> (stockage, Full HD, Hz…)</span>
+                </summary>
+                <div className="row g-2 mt-1">
+                  {MINIMUM_FIELDS.map((f) => (
+                    <div className="col-6" key={f.key}>
+                      <label className="form-label small mb-1" htmlFor={`min-${f.key}`}>{f.label}</label>
+                      <select
+                        id={`min-${f.key}`}
+                        className="form-select form-select-sm"
+                        value={prefs.minimums[f.key] ?? ''}
+                        onChange={(e) => setMinimum(f.key, e.target.value)}
+                      >
+                        <option value="">Indifférent</option>
+                        {f.options.map(([value, text]) => <option key={value} value={value}>{text} min.</option>)}
+                      </select>
+                    </div>
+                  ))}
+                </div>
+              </details>
 
               <h2 className="h6 text-uppercase text-muted mb-3">3. Mes priorités</h2>
               {CRITERIA.map((c) => (

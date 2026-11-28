@@ -5,13 +5,16 @@
 //    pour pouvoir comparer des unités différentes (Go, mAh, MP, DT...).
 // 3. Score = somme pondérée des critères normalisés, ramenée sur 100.
 // 4. Explication : les critères qui contribuent le plus au score de chaque téléphone.
-const { CRITERIA, REASONS, scoreCriteria, applyConstraints } = require('./criteria');
+const {
+  CRITERIA, REASONS, scoreCriteria, applyConstraints, minimumsReason,
+} = require('./criteria');
 
 function recommend(catalogue, prefs, limit = 5) {
   const criteriaOf = scoreCriteria(catalogue);
   const totalWeight = CRITERIA.reduce((s, c) => s + prefs.weights[c], 0);
 
   const candidates = applyConstraints(catalogue, prefs);
+  const requirements = minimumsReason(prefs);
 
   const ranked = candidates.map((p) => {
     const criteria = criteriaOf(p);
@@ -27,6 +30,7 @@ function recommend(catalogue, prefs, limit = 5) {
     if (prefs.budget !== undefined) {
       reasons.push(`Dans votre budget : ${Number(p.price_tnd)} DT sur ${prefs.budget} DT`);
     }
+    if (requirements) reasons.push(requirements);
     if (reasons.length === 0) reasons.push('Bon compromis sur l’ensemble des critères');
 
     return {
