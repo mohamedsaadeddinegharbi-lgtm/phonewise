@@ -1,0 +1,90 @@
+// Tests automatisés de l'API. La base de données est simulée (mock) :
+// les tests tournent sans MySQL, donc rapidement et partout (y compris dans Jenkins).
+process.env.JWT_SECRET = 'test-secret';
+
+jest.mock('../config/db', () => ({ query: jest.fn() }));
+
+const request = require('supertest');
+const jwt = require('jsonwebtoken');
+const bcrypt = require('bcryptjs');
+const db = require('../config/db');
+const app = require('../app');
+
+const token = (role) => jwt.sign({ id: 1, username: 'u', role }, process.env.JWT_SECRET);
+
+beforeEach(() => db.query.mockReset());
+
+describe('GET /api/health', () => {
+  it('200 quand la base répond', async () => {
+    db.query.mockResolvedValueOnce([[{ 1: 1 }]]);
+    const res = await request(app).get('/api/health');
+    expect(res.status).toBe(200);
+    expect(res.body.status).toBe('UP');
+  });
+
+  it('503 quand la base est injoignable', async () => {
+    db.query.mockRejectedValueOnce(Object.assign(new Error('down'), { code: 'ECONNREFUSED' }));
+    const res = await request(app).get('/api/health');
+    expect(res.status).toBe(503);
+    expect(res.body.database).toBe('DOWN');
+  });
+});
+
+describe('Authentification', () => {
+  it('refuse une inscription avec un mot de passe trop court', async () => {
+    const res = await request(app).post('/api/auth/register').send({ username: 'ali', password: '123' });
+    expect(res.status).toBe(400);
+  });
+
+  it('inscrit un utilisateur et renvoie un JWT', async () => {
+    db.query
+      .mockResolvedValueOnce([[]])                    // findByUsername : inconnu
+      .mockResolvedValueOnce([{ insertId: 7 }]);      // INSERT
+    const res = await request(app).post('/api/auth/register').send({ username: 'ali', password: 'secret1' });
+    expect(res.status).toBe(201);
+    expect(res.body.user).toEqual({ id: 7, username: 'ali', role: 'user' });
+    expect(jwt.verify(res.body.token, 'test-secret').username).toBe('ali');
+    // le mot de passe envoyé à la base est haché, jamais en clair
+    const storedHash = db.query.mock.calls[1][1][1];
+    expect(storedHash).not.toBe('secret1');
+    expect(bcrypt.compareSync('secret1', storedHash)).toBe(true);
+  });
+
+  it('refuse un mauvais mot de passe', async () => {
+    const hash = bcrypt.hashSync('bonpass', 4);
+    db.query.mockResolvedValueOnce([[{ id: 1, username: 'ali', password_hash: hash, role: 'user' }]]);
+    const res = await request(app).post('/api/auth/login').send({ username: 'ali', password: 'mauvais' });
+    expect(res.status).toBe(401);
+  });
+});
+
+describe('Téléphones', () => {
+  it('liste publique', async () => {
+    db.query.mockResolvedValueOnce([[{ id: 1, model: 'Galaxy A55' }]]);
+    const res = await request(app).get('/api/phones?maxPrice=2000');
+    expect(res.status).toBe(200);
+    expect(res.body).toHaveLength(1);
+    expect(db.query.mock.calls[0][1]).toEqual([2000]); // filtre passé en paramètre, pas concaténé
+  });
+
+  it('création interdite sans jeton (401)', async () => {
+    const res = await request(app).post('/api/phones').send({});
+    expect(res.status).toBe(401);
+  });
+
+  it('création interdite pour un simple utilisateur (403)', async () => {
+    const res = await request(app).post('/api/phones').set('Authorization', `Bearer ${token('user')}`).send({});
+    expect(res.status).toBe(403);
+  });
+
+  it('validation des champs obligatoires (400)', async () => {
+    const res = await request(app).post('/api/phones').set('Authorization', `Bearer ${token('admin')}`).send({ model: 'X' });
+    expect(res.status).toBe(400);
+  });
+
+  it('404 pour un téléphone inexistant', async () => {
+    db.query.mockResolvedValueOnce([[]]);
+    const res = await request(app).get('/api/phones/999');
+    expect(res.status).toBe(404);
+  });
+});
