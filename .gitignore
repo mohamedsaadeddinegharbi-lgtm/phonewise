@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.env
+reports/
+coverage/
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+# notes de planification personnelles
+PLAN_DEPART.md
+GUIDE_MISE_EN_PLACE.md
