@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api.js';
 import PhoneCard from '../components/PhoneCard.jsx';
+import Loader from '../components/Loader.jsx';
 
 const INITIAL_FILTERS = { q: '', brand: '', os: '', maxPrice: '' };
 
@@ -65,7 +66,7 @@ export default function Phones() {
       </div>
 
       {error && <div className="alert alert-danger">{error}</div>}
-      {loading && <p className="text-muted">Chargement…</p>}
+      {loading && phones.length === 0 && <Loader />}
       {!loading && !error && phones.length === 0 && (
         <div className="alert alert-info">Aucun smartphone ne correspond à ces critères.</div>
       )}

@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { api } from '../api.js';
 import PhoneCard from '../components/PhoneCard.jsx';
 import { useFavorites } from '../context/FavoritesContext.jsx';
+import Loader from '../components/Loader.jsx';
 
 export default function Favorites() {
   const { ids, ready, error: toggleError } = useFavorites();
@@ -15,7 +16,7 @@ export default function Favorites() {
   }, []);
 
   if (error) return <div className="alert alert-danger">{error}</div>;
-  if (!phones) return <p className="text-muted">Chargement…</p>;
+  if (!phones) return <Loader />;
 
   // Un téléphone retiré (cœur décoché) disparaît tout de suite de la grille.
   // Tant que le contexte des favoris n'est pas chargé, on affiche la liste reçue telle quelle.

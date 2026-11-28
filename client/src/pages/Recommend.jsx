@@ -152,9 +152,16 @@ export default function Recommend() {
           {error && <div className="alert alert-danger">{error}</div>}
           {!result && !error && (
             <div className="card border-0 shadow-sm h-100">
-              <div className="card-body d-flex flex-column justify-content-center text-center text-muted p-5">
-                <div className="display-4 mb-3" aria-hidden="true">🎯</div>
-                <p className="mb-0">Réglez vos priorités puis cliquez sur « Voir mes recommandations ».</p>
+              <div className="card-body d-flex flex-column justify-content-center p-5">
+                <div className="text-center mb-4">
+                  <div className="display-5 mb-2" aria-hidden="true">🎯</div>
+                  <h2 className="h5 fw-bold">Votre top 5 en trois étapes</h2>
+                </div>
+                <ol className="how-steps">
+                  <li><strong>Choisissez une méthode</strong> : SAW donne un score sur 100, ELECTRE I compare les modèles deux à deux.</li>
+                  <li><strong>Fixez vos contraintes</strong> : budget, système, 5G.</li>
+                  <li><strong>Réglez vos priorités</strong> puis cliquez sur « Voir mes recommandations » : chaque résultat est expliqué.</li>
+                </ol>
               </div>
             </div>
           )}

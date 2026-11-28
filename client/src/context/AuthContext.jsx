@@ -12,13 +12,15 @@ const AuthContext = createContext(null);
 
 export const SESSION_EXPIRED_MESSAGE = 'Votre session a expiré, veuillez vous reconnecter.';
 
-// Date d'expiration du jeton (en millisecondes), lue dans sa partie centrale (payload JWT)
+// Date d'expiration du jeton (en millisecondes), lue dans sa partie centrale (payload JWT).
+// Le payload est encodé en « base64url » : on remet les caractères du base64 classique avant atob().
 function expiresAt(token) {
   try {
-    const { exp } = JSON.parse(atob(token.split('.')[1]));
-    return exp * 1000;
+    const payload = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    const { exp } = JSON.parse(atob(payload));
+    return typeof exp === 'number' ? exp * 1000 : Infinity; // sans « exp », le jeton n'expire pas
   } catch {
-    return 0;
+    return 0; // jeton illisible : considéré comme expiré
   }
 }
 
@@ -47,6 +49,17 @@ export function AuthProvider({ children }) {
     setSessionMessage(SESSION_EXPIRED_MESSAGE);
   }, [handleLogout]);
 
+  // Connexion ou déconnexion dans un autre onglet : on suit le même état
+  useEffect(() => {
+    const onStorage = (e) => {
+      if (e.key !== 'phonewise_auth') return;
+      const stored = getStoredAuth();
+      setAuth(stored && expiresAt(stored.token) > Date.now() ? stored : null);
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
+
   // 401 reçu par api.js
   useEffect(() => {
     window.addEventListener(SESSION_EXPIRED_EVENT, expire);
@@ -58,6 +71,7 @@ export function AuthProvider({ children }) {
     if (!auth?.token) return undefined;
     const delay = expiresAt(auth.token) - Date.now();
     if (delay <= 0) { expire(); return undefined; }
+    if (!Number.isFinite(delay)) return undefined;
     // setTimeout est limité à environ 24,8 jours : au-delà, on ne programme rien
     if (delay > 2 ** 31 - 1) return undefined;
     const timer = setTimeout(expire, delay);

@@ -114,3 +114,17 @@ describe('validate : comportement général', () => {
     expect(res.body.rawBody).toEqual({ n: '12' });
   });
 });
+
+describe('validate : formats numériques stricts', () => {
+  const schema = { body: { n: { type: 'int' }, x: { type: 'number' } } };
+  it.each(['0x1F', '0b11', '1e2', 'Infinity', '12abc', ' '])('refuse « %s »', async (v) => {
+    expect((await post(schema, { n: v })).status).toBe(400);
+  });
+  it('refuse un entier hors de la plage sûre', async () => {
+    expect((await post(schema, { n: '9007199254740993' })).status).toBe(400);
+  });
+  it('accepte les décimaux classiques et négatifs', async () => {
+    expect((await post(schema, { x: '-2.5' })).body.valid.body.x).toBe(-2.5);
+    expect((await post(schema, { x: 3 })).body.valid.body.x).toBe(3);
+  });
+});

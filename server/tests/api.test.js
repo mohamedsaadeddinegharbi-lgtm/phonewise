@@ -191,3 +191,11 @@ describe('Bornes des caractéristiques (colonnes MySQL)', () => {
     expect(res.body.field).toBe(field);
   });
 });
+
+describe('Requêtes trop volumineuses', () => {
+  it('corps JSON trop gros → 413', async () => {
+    const res = await request(app).post('/api/auth/login').set('Content-Type', 'application/json')
+      .send(JSON.stringify({ username: 'a'.repeat(200 * 1024), password: 'x' }));
+    expect(res.status).toBe(413);
+  });
+});
