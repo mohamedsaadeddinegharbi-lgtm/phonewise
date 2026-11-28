@@ -4,6 +4,7 @@ import { api } from '../api.js';
 import { formatPrice } from '../utils/format.js';
 import FavoriteButton from '../components/FavoriteButton.jsx';
 import CompareButton from '../components/CompareButton.jsx';
+import PhoneVisual from '../components/PhoneVisual.jsx';
 
 const SPECS = [
   ['Système', (p) => p.os],
@@ -42,8 +43,10 @@ export default function PhoneDetail() {
       <div className="card border-0 shadow-sm">
         <div className="card-body p-4">
           <div className="row align-items-center">
-            <div className="col-md-3 text-center display-1" aria-hidden="true">📱</div>
-            <div className="col-md-9">
+            <div className="col-md-4 mb-3 mb-md-0">
+              <PhoneVisual brand={phone.brand} os={phone.os} has_5g={phone.has_5g} large />
+            </div>
+            <div className="col-md-8 ps-md-4">
               <h2 className="h6 text-muted mb-1">{phone.brand}</h2>
               <h1 className="h2 fw-bold">{phone.model}</h1>
               <p className="display-6 text-primary fw-bold">{formatPrice(phone.price_tnd)}</p>

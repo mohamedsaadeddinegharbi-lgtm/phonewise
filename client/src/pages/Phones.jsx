@@ -32,11 +32,9 @@ export default function Phones() {
 
   return (
     <>
-      <div className="d-flex justify-content-between align-items-end mb-3">
-        <div>
-          <h1 className="h3 fw-bold mb-0">Catalogue</h1>
-          <p className="text-muted mb-0">{phones.length} smartphone(s)</p>
-        </div>
+      <div className="page-header">
+        <h1 className="h3">Catalogue</h1>
+        <p>{phones.length} smartphone(s) · ajoutez-en jusqu’à 3 au comparateur ou à vos favoris.</p>
       </div>
 
       <div className="card border-0 shadow-sm mb-4">
@@ -74,7 +72,7 @@ export default function Phones() {
 
       <div className="row g-3">
         {phones.map((p) => (
-          <div className="col-sm-6 col-lg-4 col-xl-3" key={p.id}>
+          <div className="col-sm-6 col-lg-4 col-xxl-3" key={p.id}>
             <PhoneCard {...p} />
           </div>
         ))}

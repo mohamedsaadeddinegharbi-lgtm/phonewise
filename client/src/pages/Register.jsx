@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { api } from '../api.js';
 import { useAuth } from '../context/AuthContext.jsx';
+import AuthHero from '../components/AuthHero.jsx';
 
 export default function Register() {
   const { isAuthenticated, handleLogin } = useAuth();
@@ -34,11 +35,15 @@ export default function Register() {
   };
 
   return (
-    <div className="row justify-content-center">
-      <div className="col-md-5 col-lg-4">
-        <div className="card shadow-sm border-0">
-          <div className="card-body p-4">
-            <h1 className="h5 mb-3">Créer un compte</h1>
+    <div className="row g-4 auth-wrapper align-items-stretch">
+      <div className="col-lg-6 d-none d-lg-block">
+        <AuthHero />
+      </div>
+      <div className="col-lg-6 d-flex align-items-center">
+        <div className="card shadow-sm border-0 w-100">
+          <div className="card-body p-4 p-md-5">
+            <h1 className="h4 fw-bold mb-1">Créer un compte</h1>
+            <p className="text-muted mb-4">Gratuit, en quelques secondes.</p>
             {error && <div className="alert alert-danger py-2">{error}</div>}
             <form onSubmit={handleSubmit}>
               <div className="mb-3">

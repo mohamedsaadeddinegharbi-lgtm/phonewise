@@ -57,9 +57,9 @@ export default function Compare() {
   return (
     <>
       <div className="d-flex flex-wrap justify-content-between align-items-end mb-3 gap-2">
-        <div>
-          <h1 className="h3 fw-bold mb-0">Comparateur</h1>
-          <p className="text-muted mb-0">La meilleure valeur de chaque ligne est mise en évidence.</p>
+        <div className="page-header mb-0">
+          <h1 className="h3">Comparateur</h1>
+          <p>La meilleure valeur de chaque ligne est mise en évidence.</p>
         </div>
         <Link to="/phones" className="btn btn-outline-primary btn-sm">+ Ajouter depuis le catalogue</Link>
       </div>

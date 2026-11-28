@@ -1,37 +1,365 @@
+/* =========================================================================
+   PhoneWise : thème visuel (surcharge des variables Bootstrap 5.3)
+   Couleur principale indigo, fond gris très clair, cartes arrondies.
+   ========================================================================= */
+:root {
+  --pw-primary: #4f46e5;
+  --pw-primary-dark: #4338ca;
+  --pw-primary-soft: #eef2ff;
+  --pw-accent: #06b6d4;
+  --pw-bg: #f5f7fb;
+  --pw-text: #1f2937;
+  --pw-muted: #6b7280;
+  --pw-radius: 14px;
+
+  --bs-primary: var(--pw-primary);
+  --bs-primary-rgb: 79, 70, 229;
+  --bs-link-color: var(--pw-primary);
+  --bs-link-color-rgb: 79, 70, 229;
+  --bs-link-hover-color: var(--pw-primary-dark);
+  --bs-body-color: var(--pw-text);
+  --bs-body-bg: var(--pw-bg);
+  --bs-border-radius: 10px;
+  --bs-font-sans-serif: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+body {
+  background: var(--pw-bg);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+#root {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.btn-primary {
+  --bs-btn-bg: var(--pw-primary);
+  --bs-btn-border-color: var(--pw-primary);
+  --bs-btn-hover-bg: var(--pw-primary-dark);
+  --bs-btn-hover-border-color: var(--pw-primary-dark);
+  --bs-btn-active-bg: var(--pw-primary-dark);
+  --bs-btn-active-border-color: var(--pw-primary-dark);
+  --bs-btn-disabled-bg: var(--pw-primary);
+  --bs-btn-disabled-border-color: var(--pw-primary);
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--pw-primary);
+  --bs-btn-border-color: var(--pw-primary);
+  --bs-btn-hover-bg: var(--pw-primary);
+  --bs-btn-hover-border-color: var(--pw-primary);
+  --bs-btn-active-bg: var(--pw-primary-dark);
+  --bs-btn-active-border-color: var(--pw-primary-dark);
+}
+
+.text-primary {
+  color: var(--pw-primary) !important;
+}
+
+.bg-primary,
+.progress-bar.bg-primary {
+  background-color: var(--pw-primary) !important;
+}
+
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus {
+  border-color: #a5b4fc;
+  box-shadow: 0 0 0 0.2rem rgba(79, 70, 229, 0.18);
+}
+
+.form-check-input:checked {
+  background-color: var(--pw-primary);
+  border-color: var(--pw-primary);
+}
+
+.form-range::-webkit-slider-thumb { background: var(--pw-primary); }
+.form-range::-moz-range-thumb { background: var(--pw-primary); }
+
+.card {
+  border-radius: var(--pw-radius);
+}
+
+.card > .table-responsive,
+.card > .table-responsive > .table {
+  border-radius: var(--pw-radius);
+}
+
+.shadow-sm {
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05), 0 1px 3px rgba(16, 24, 40, 0.08) !important;
+}
+
+/* ---------- Barre de navigation ---------- */
+.pw-navbar {
+  background: #fff;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.pw-navbar .nav-link {
+  color: var(--pw-muted);
+  font-weight: 500;
+  border-radius: 8px;
+  padding: 0.4rem 0.75rem !important;
+}
+
+.pw-navbar .nav-link:hover {
+  color: var(--pw-text);
+  background: #f3f4f6;
+}
+
+.pw-navbar .nav-link.active {
+  color: var(--pw-primary);
+  background: var(--pw-primary-soft);
+}
+
+.pw-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--pw-text);
+  text-decoration: none;
+}
+
+.pw-logo-mark {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, var(--pw-primary), var(--pw-accent));
+  display: inline-grid;
+  place-items: center;
+  color: #fff;
+  font-size: 1rem;
+}
+
+.pw-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--pw-primary-soft);
+  color: var(--pw-primary);
+  display: inline-grid;
+  place-items: center;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+/* ---------- En-têtes de page ---------- */
+.page-header {
+  margin-bottom: 1.5rem;
+}
+
+.page-header h1 {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.25rem;
+}
+
+.page-header p {
+  color: var(--pw-muted);
+  margin-bottom: 0;
+}
+
+.section-title {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--pw-muted);
+}
+
+/* ---------- Pages de connexion / inscription ---------- */
+.auth-wrapper {
+  max-width: 980px;
+  margin: 1rem auto;
+}
+
+.auth-hero {
+  background: linear-gradient(140deg, #312e81 0%, var(--pw-primary) 55%, var(--pw-accent) 130%);
+  color: #fff;
+  border-radius: var(--pw-radius);
+  padding: 2.5rem;
+  height: 100%;
+}
+
+.auth-hero h1 {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.auth-hero .feature {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.auth-hero .feature-icon {
+  flex: 0 0 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.15);
+  display: grid;
+  place-items: center;
+}
+
+.auth-hero .feature p {
+  color: rgba(255, 255, 255, 0.8);
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+/* ---------- Cartes téléphone ---------- */
 .phone-card {
   transition: transform 0.15s ease, box-shadow 0.15s ease;
+  overflow: hidden;
 }
 
 .phone-card:hover {
   transform: translateY(-3px);
-  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1);
+  box-shadow: 0 12px 24px rgba(16, 24, 40, 0.1) !important;
 }
 
-.phone-icon {
-  font-size: 2.5rem;
-  line-height: 1;
+.phone-visual {
+  height: 120px;
+  display: grid;
+  place-items: center;
+  position: relative;
+  color: #fff;
+}
+
+.phone-visual .phone-silhouette {
+  width: 46px;
+  height: 84px;
+  border-radius: 10px;
+  border: 3px solid rgba(255, 255, 255, 0.85);
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 0.85rem;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.phone-visual.large {
+  height: 220px;
+  border-radius: var(--pw-radius);
+}
+
+.phone-visual.large .phone-silhouette {
+  width: 80px;
+  height: 150px;
+  border-radius: 16px;
+  font-size: 1.3rem;
+}
+
+.phone-visual .badges {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+}
+
+.spec-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.35rem 0.75rem;
+  font-size: 0.82rem;
+  color: var(--pw-muted);
+}
+
+.spec-list strong {
+  color: var(--pw-text);
+  font-weight: 600;
 }
 
 .spec-label {
-  color: #6c757d;
+  color: var(--pw-muted);
   font-size: 0.85rem;
 }
 
-.d-contents {
-  display: contents;
+.price {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--pw-primary);
 }
 
-/* Barre du comparateur, fixée en bas de l'écran */
+.favorite-btn {
+  min-width: 34px;
+}
+
+/* ---------- Recommandation ---------- */
+.rank-badge {
+  background: #f3f4f6;
+  color: var(--pw-text);
+  border: 1px solid #e5e7eb;
+}
+
+.rank-badge.rank-first {
+  background: #fef3c7;
+  border-color: #fcd34d;
+  color: #92400e;
+}
+
+.result-card {
+  border-left: 4px solid transparent !important;
+}
+
+.result-common {
+  border-left-color: var(--pw-accent) !important;
+}
+
+.method-switch .btn {
+  flex: 1 1 0;
+  font-weight: 600;
+}
+
+/* ---------- Comparateur ---------- */
+.compare-table th[scope='col'] {
+  background: #f9fafb;
+  min-width: 160px;
+}
+
+.compare-table td.table-success {
+  --bs-table-bg: #dcfce7;
+  color: #166534;
+}
+
 .compare-bar {
   position: fixed;
   left: 0;
   right: 0;
   bottom: 0;
   z-index: 1030;
-  background: #212529;
+  background: rgba(17, 24, 39, 0.96);
   color: #fff;
+  backdrop-filter: blur(6px);
 }
 
 main.container {
-  padding-bottom: 5rem !important; /* la barre ne cache pas le bas des pages */
+  padding-bottom: 5rem !important; /* la barre du comparateur ne cache pas le bas des pages */
+}
+
+/* ---------- Divers ---------- */
+.d-contents {
+  display: contents;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 3rem 1.5rem;
+}
+
+.empty-state .icon {
+  font-size: 2.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.pw-footer {
+  border-top: 1px solid #e5e7eb;
+  background: #fff;
+  color: var(--pw-muted);
+  font-size: 0.85rem;
 }

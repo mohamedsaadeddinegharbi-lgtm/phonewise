@@ -60,20 +60,22 @@ export default function Recommend() {
 
   return (
     <>
-      <h1 className="h3 fw-bold">Trouver mon smartphone</h1>
-      <p className="text-muted">Indiquez votre budget et ce qui compte pour vous : PhoneWise classe les téléphones et explique ses choix.</p>
+      <div className="page-header">
+        <h1 className="h3">Trouver mon smartphone</h1>
+        <p>Indiquez votre budget et ce qui compte pour vous : PhoneWise classe les téléphones et explique ses choix.</p>
+      </div>
 
       <div className="row g-4">
-        <div className="col-lg-5">
+        <div className="col-lg-5 col-xl-4">
           <form onSubmit={handleSubmit} className="card border-0 shadow-sm">
             <div className="card-body p-4">
               <h2 className="h6 text-uppercase text-muted mb-3">1. Méthode de décision</h2>
-              <div className="btn-group w-100 mb-2" role="group" aria-label="Méthode de décision">
+              <div className="d-flex gap-2 mb-2 method-switch" role="group" aria-label="Méthode de décision">
                 {METHODS.map((m) => (
                   <span key={m.key} className="d-contents">
                     <input type="radio" className="btn-check" name="method" id={`m-${m.key}`} autoComplete="off"
                       checked={prefs.method === m.key} onChange={() => setPrefs({ ...prefs, method: m.key })} />
-                    <label className="btn btn-outline-primary btn-sm" htmlFor={`m-${m.key}`}>{m.label}</label>
+                    <label className="btn btn-outline-primary btn-sm flex-fill" htmlFor={`m-${m.key}`}>{m.label}</label>
                   </span>
                 ))}
               </div>
@@ -146,7 +148,7 @@ export default function Recommend() {
           </form>
         </div>
 
-        <div className="col-lg-7">
+        <div className="col-lg-7 col-xl-8">
           {error && <div className="alert alert-danger">{error}</div>}
           {!result && !error && (
             <div className="card border-0 shadow-sm h-100">

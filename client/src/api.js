@@ -1,6 +1,7 @@
 // Centralise tous les appels au back-end.
 // Le jeton JWT est ajouté automatiquement dans l'en-tête Authorization.
 const AUTH_KEY = 'phonewise_auth';
+export const SESSION_EXPIRED_EVENT = 'phonewise:session-expired';
 
 export function getStoredAuth() {
   try {
@@ -15,9 +16,10 @@ export function storeAuth(auth) {
   else localStorage.removeItem(AUTH_KEY);
 }
 
-async function request(path, { method = 'GET', body } = {}) {
+// auth = false : aucun jeton n'est envoyé (connexion, inscription)
+async function request(path, { method = 'GET', body, auth = true } = {}) {
   const headers = { 'Content-Type': 'application/json' };
-  const token = getStoredAuth()?.token;
+  const token = auth ? getStoredAuth()?.token : null;
   if (token) headers.Authorization = `Bearer ${token}`;
 
   const res = await fetch(`/api${path}`, {
@@ -29,6 +31,11 @@ async function request(path, { method = 'GET', body } = {}) {
   if (res.status === 204) return null;
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
+    // 401 alors qu'un jeton a été envoyé : la session a expiré (ou le jeton est invalide)
+    if (res.status === 401 && token) {
+      storeAuth(null);
+      window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
+    }
     const error = new Error(data.message || `Erreur ${res.status}`);
     error.status = res.status;
     throw error;
@@ -37,8 +44,8 @@ async function request(path, { method = 'GET', body } = {}) {
 }
 
 export const api = {
-  login: (credentials) => request('/auth/login', { method: 'POST', body: credentials }),
-  register: (credentials) => request('/auth/register', { method: 'POST', body: credentials }),
+  login: (credentials) => request('/auth/login', { method: 'POST', body: credentials, auth: false }),
+  register: (credentials) => request('/auth/register', { method: 'POST', body: credentials, auth: false }),
   getPhones: (filters = {}) => {
     const params = new URLSearchParams(Object.entries(filters).filter(([, v]) => v !== '' && v != null));
     const qs = params.toString();
