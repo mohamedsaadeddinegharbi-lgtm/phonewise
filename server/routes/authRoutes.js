@@ -2,10 +2,11 @@
 const router = require('express').Router();
 const a = require('../middleware/asyncHandler');
 const { auth } = require('../middleware/auth');
+const { validate } = require('../middleware/validate');
 const ctrl = require('../controllers/authController');
 
-router.post('/register', a(ctrl.register));
-router.post('/login', a(ctrl.login));
+router.post('/register', validate({ body: ctrl.authSchemas.register }), a(ctrl.register));
+router.post('/login', validate({ body: ctrl.authSchemas.login }), a(ctrl.login));
 router.get('/me', auth, ctrl.me);
 
 module.exports = router;

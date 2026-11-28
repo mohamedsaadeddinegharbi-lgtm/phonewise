@@ -1,15 +1,18 @@
 const router = require('express').Router();
 const a = require('../middleware/asyncHandler');
 const { auth, isAdmin } = require('../middleware/auth');
+const { validate } = require('../middleware/validate');
 const ctrl = require('../controllers/phoneController');
 
+const { phoneSchemas: s } = ctrl;
+
 // Lecture : publique
-router.get('/', a(ctrl.list));
-router.get('/:id', a(ctrl.getOne));
+router.get('/', validate({ query: s.listQuery }), a(ctrl.list));
+router.get('/:id', validate({ params: s.idParam }), a(ctrl.getOne));
 
 // Écriture : jeton valide + rôle admin
-router.post('/', auth, isAdmin, a(ctrl.create));
-router.put('/:id', auth, isAdmin, a(ctrl.update));
-router.delete('/:id', auth, isAdmin, a(ctrl.remove));
+router.post('/', auth, isAdmin, validate({ body: s.create }), a(ctrl.create));
+router.put('/:id', auth, isAdmin, validate({ params: s.idParam, body: s.update }), a(ctrl.update));
+router.delete('/:id', auth, isAdmin, validate({ params: s.idParam }), a(ctrl.remove));
 
 module.exports = router;
