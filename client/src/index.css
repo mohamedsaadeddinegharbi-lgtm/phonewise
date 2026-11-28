@@ -363,3 +363,132 @@ main.container {
   color: var(--pw-muted);
   font-size: 0.85rem;
 }
+
+/* ---------- Profil par critère (barres) ---------- */
+.criteria-bars {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.criteria-row {
+  display: grid;
+  grid-template-columns: minmax(90px, 38%) 1fr 2.6rem;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+}
+
+.criteria-label {
+  color: var(--pw-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.criteria-track {
+  height: 7px;
+  border-radius: 99px;
+  background: #eef0f4;
+  overflow: hidden;
+}
+
+.criteria-fill {
+  height: 100%;
+  border-radius: 99px;
+}
+
+.criteria-fill.bar-strong { background: #16a34a; }
+.criteria-fill.bar-medium { background: var(--pw-primary); }
+.criteria-fill.bar-weak { background: #f59e0b; }
+
+.criteria-value {
+  text-align: right;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Fiche détaillée ---------- */
+.spec-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 0.75rem;
+}
+
+.spec-tile {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.7rem 0.85rem;
+  border-radius: 12px;
+  background: #f9fafb;
+  border: 1px solid #eef0f4;
+}
+
+.spec-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: var(--pw-primary-soft);
+  display: grid;
+  place-items: center;
+  flex: 0 0 34px;
+}
+
+/* ---------- Administration ---------- */
+.stat-tile .stat-label {
+  font-size: 0.78rem;
+  color: var(--pw-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.stat-tile .stat-value {
+  font-size: 1.45rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.brand-dot {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  flex: 0 0 34px;
+}
+
+.admin-table thead th {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--pw-muted);
+  background: #f9fafb;
+}
+
+/* ---------- Recommandation : état initial ---------- */
+.how-steps {
+  max-width: 460px;
+  margin: 0 auto;
+  padding-left: 1.2rem;
+  color: var(--pw-muted);
+}
+
+.how-steps li {
+  margin-bottom: 0.6rem;
+}
+
+.how-steps strong {
+  color: var(--pw-text);
+}
+
+.reasons li {
+  margin-bottom: 0.15rem;
+}
+
+/* Cartes du catalogue un peu plus compactes */
+.phone-visual {
+  height: 104px;
+}
+
+.phone-visual .phone-silhouette {
+  width: 40px;
+  height: 72px;
+}

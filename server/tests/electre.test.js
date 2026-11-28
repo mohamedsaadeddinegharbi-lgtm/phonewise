@@ -166,3 +166,13 @@ describe('départage et explications', () => {
     expect(names).toMatch(/^Meilleur que Cher/);
   });
 });
+
+describe('précision des calculs', () => {
+  it('un écart égal au seuil d ne déclenche pas de veto (arrondi flottant)', () => {
+    // 0.7 - 0.4 = 0.29999999999999993 et 1.0 - 0.7 = 0.30000000000000004 en virgule flottante
+    const w = { performance: 0, camera: 1, battery: 1, display: 0, storage: 0, price: 0 };
+    const a = { performance: 0, camera: 0.7, battery: 1.0, display: 0, storage: 0, price: 0 };
+    const b = { performance: 0, camera: 1.0, battery: 0.4, display: 0, storage: 0, price: 0 };
+    expect(outranking([a, b], w, { c: 0.5, d: 0.3 })[0][1]).toBe(true);
+  });
+});

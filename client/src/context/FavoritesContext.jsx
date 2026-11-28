@@ -12,6 +12,7 @@ export function FavoritesProvider({ children }) {
   const [loading, setLoading] = useState(false);
   const [ready, setReady] = useState(false); // vrai une fois les favoris chargés avec succès
   const [error, setError] = useState('');
+  const [pending, setPending] = useState(() => new Set()); // requêtes en cours (bouton désactivé)
 
   useEffect(() => {
     setReady(false);
@@ -25,7 +26,9 @@ export function FavoritesProvider({ children }) {
 
   // Mise à jour « optimiste » : l'interface change tout de suite, et revient en arrière si l'API échoue
   const toggle = useCallback(async (id) => {
+    if (pending.has(id)) return; // un clic à la fois : pas de requêtes croisées
     const wasFavorite = ids.has(id);
+    setPending((current) => new Set(current).add(id));
     const update = (add) => setIds((current) => {
       const next = new Set(current);
       if (add) next.add(id); else next.delete(id);
@@ -39,12 +42,14 @@ export function FavoritesProvider({ children }) {
     } catch (err) {
       update(wasFavorite);
       setError(`Impossible de mettre à jour vos favoris : ${err.message}`);
+    } finally {
+      setPending((current) => { const next = new Set(current); next.delete(id); return next; });
     }
-  }, [ids]);
+  }, [ids, pending]);
 
   const value = useMemo(() => ({
-    ids, toggle, loading, ready, error, dismissError: () => setError(''),
-  }), [ids, toggle, loading, ready, error]);
+    ids, toggle, loading, ready, error, pending, dismissError: () => setError(''),
+  }), [ids, toggle, loading, ready, error, pending]);
 
   return <FavoritesContext.Provider value={value}>{children}</FavoritesContext.Provider>;
 }
