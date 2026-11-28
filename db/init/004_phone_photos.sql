@@ -30,3 +30,6 @@ UPDATE phones SET image_url = '/images/phones/camon-30.jpg' WHERE model = 'Camon
 UPDATE phones SET image_url = '/images/phones/spark-20-pro.jpg' WHERE model = 'Spark 20 Pro';
 UPDATE phones SET image_url = '/images/phones/note-40-pro.jpg' WHERE model = 'Note 40 Pro';
 UPDATE phones SET image_url = '/images/phones/honor-x8b.jpg' WHERE model = 'Honor X8b';
+UPDATE phones SET image_url = '/images/phones/galaxy-a05s.jpg' WHERE model = 'Galaxy A05s';
+UPDATE phones SET image_url = '/images/phones/hot-40-pro.jpg' WHERE model = 'Hot 40 Pro';
+UPDATE phones SET image_url = '/images/phones/honor-200.jpg' WHERE model = 'Honor 200';

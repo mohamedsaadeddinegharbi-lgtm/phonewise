@@ -4,8 +4,9 @@
 ### Added
 - ELECTRE I outranking method (concordance, discordance, adjustable thresholds c and d), net-flow ranking and explanations.
 - Minimum requirements on the recommendation page: storage, RAM, battery, refresh rate, screen definition and camera; new `screen_resolution` column (`db/init/003_screen_resolution.sql`).
-- Phone photos: official manufacturer renders for 25 models (`client/public/images/phones/`, `db/init/004_phone_photos.sql`), shown in the catalogue, details, results, comparator and admin; brand visual for the others; photo field in the admin form.
+- Phone photos: official manufacturer renders for 28 models (`client/public/images/phones/`, `db/init/004_phone_photos.sql`), shown in the catalogue, details, results, comparator and admin; brand visual for the others; photo field in the admin form.
 - Phone cards: show/hide details (useState) and a link to the manufacturer's official page (`official_url`, `db/init/005_official_links.sql`); bold active navigation link.
+- User-friendly method names: « Meilleur compromis » (SAW) and « Sans point faible » (ELECTRE I).
 - Method choice on the recommendation page: SAW, ELECTRE I, or both side by side with the phones common to the two rankings.
 - Comparator for up to 3 phones (best value of each line highlighted, shareable URL) and `?ids=` filter on `GET /api/phones`.
 - Favourites: `favorites` table, `/api/favorites` endpoints, heart button and "My favourites" page.
