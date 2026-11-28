@@ -5,6 +5,7 @@
 - ELECTRE I outranking method (concordance, discordance, adjustable thresholds c and d), net-flow ranking and explanations.
 - Minimum requirements on the recommendation page: storage, RAM, battery, refresh rate, screen definition and camera; new `screen_resolution` column (`db/init/003_screen_resolution.sql`).
 - Phone photos: official manufacturer renders for 25 models (`client/public/images/phones/`, `db/init/004_phone_photos.sql`), shown in the catalogue, details, results, comparator and admin; brand visual for the others; photo field in the admin form.
+- Phone cards: show/hide details (useState) and a link to the manufacturer's official page (`official_url`, `db/init/005_official_links.sql`); bold active navigation link.
 - Method choice on the recommendation page: SAW, ELECTRE I, or both side by side with the phones common to the two rankings.
 - Comparator for up to 3 phones (best value of each line highlighted, shareable URL) and `?ids=` filter on `GET /api/phones`.
 - Favourites: `favorites` table, `/api/favorites` endpoints, heart button and "My favourites" page.
@@ -14,7 +15,7 @@
 
 ### Changed
 - Shared decision criteria moved to `services/criteria.js`; SAW engine renamed `services/sawService.js` (same results).
-- Database scripts moved to `db/init/` (`001_schema_seed.sql`, `002_favorites.sql`, `003_screen_resolution.sql`, `004_phone_photos.sql`).
+- Database scripts moved to `db/init/` (`001_schema_seed.sql`, `002_favorites.sql`, `003_screen_resolution.sql`, `004_phone_photos.sql`, `005_official_links.sql`).
 - Foreign-key errors return a precise message (unknown brand, unknown phone).
 
 ## [1.1.0]
