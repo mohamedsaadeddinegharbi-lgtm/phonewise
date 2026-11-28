@@ -12,7 +12,9 @@
 // Simplification assumée : ELECTRE I définit un « noyau » (ensemble de meilleurs choix), qui n'existe pas
 // toujours lorsque le graphe de surclassement contient des cycles. Nous marquons plutôt comme
 // « meilleurs choix » les téléphones qu'aucun autre ne surclasse (notOutranked), ce qui est toujours calculable.
-const { CRITERIA, REASONS, scoreCriteria, applyConstraints } = require('./criteria');
+const {
+  CRITERIA, REASONS, scoreCriteria, applyConstraints, minimumsReason,
+} = require('./criteria');
 
 const DEFAULT_THRESHOLDS = { c: 0.7, d: 0.3 };
 // Tolérance pour les comparaisons aux seuils : en virgule flottante, 1.0 - 0.7 vaut 0.30000000000000004
@@ -89,7 +91,10 @@ function rank(catalogue, prefs, thresholds = DEFAULT_THRESHOLDS, limit = 5) {
       outrankedBy,
       notOutranked: outrankedBy === 0,
       criteria: Object.fromEntries(CRITERIA.map((c) => [c, Math.round(values[i][c] * 100)])),
-      reasons: explain(p, i, { candidates, values, matrix, weights: prefs.weights, strength }),
+      reasons: [
+        ...explain(p, i, { candidates, values, matrix, weights: prefs.weights, strength }),
+        ...(minimumsReason(prefs) ? [minimumsReason(prefs)] : []),
+      ],
     };
   });
 

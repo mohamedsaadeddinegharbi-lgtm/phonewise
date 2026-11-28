@@ -8,6 +8,7 @@ const db = require('../config/db');
 const app = require('../app');
 const { recommend } = require('../services/sawService');
 const { normalizePreferences } = require('../services/criteria');
+const { rank: rankElectre } = require('../services/electreService');
 
 const phone = (id, overrides) => ({
   id, brand: 'B', model: `P${id}`, os: 'Android', price_tnd: 1000, release_year: 2024, ram_gb: 8,
@@ -149,5 +150,46 @@ describe('POST /api/recommendations – méthodes', () => {
     expect(res.status).toBe(200);
     expect(res.body.results.length).toBeGreaterThan(0);
     res.body.results.forEach((p) => expect(Number.isNaN(p.netFlow)).toBe(false));
+  });
+});
+
+describe('exigences minimales', () => {
+  const cat = [
+    phone(1, { model: 'Petit', storage_gb: 64, ram_gb: 4, refresh_rate_hz: 60, screen_resolution: 'HD', battery_mah: 4000, main_camera_mp: 12 }),
+    phone(2, { model: 'Moyen', storage_gb: 128, ram_gb: 6, refresh_rate_hz: 90, screen_resolution: 'FHD', battery_mah: 5000, main_camera_mp: 50 }),
+    phone(3, { model: 'Grand', storage_gb: 256, ram_gb: 12, refresh_rate_hz: 120, screen_resolution: 'QHD', battery_mah: 5500, main_camera_mp: 200 }),
+  ];
+  const models = (minimums) => recommend(cat, prefs({ minimums })).results.map((p) => p.model).sort();
+
+  it('filtre par stockage, RAM, batterie, fréquence et appareil photo minimum', () => {
+    expect(models({ storage_gb: 128 })).toEqual(['Grand', 'Moyen']);
+    expect(models({ ram_gb: 8 })).toEqual(['Grand']);
+    expect(models({ battery_mah: 5000 })).toEqual(['Grand', 'Moyen']);
+    expect(models({ refresh_rate_hz: 120 })).toEqual(['Grand']);
+    expect(models({ main_camera_mp: 50 })).toEqual(['Grand', 'Moyen']);
+  });
+
+  it('filtre par définition minimale (HD < Full HD < Quad HD)', () => {
+    expect(models({ screen_resolution: 'FHD' })).toEqual(['Grand', 'Moyen']);
+    expect(models({ screen_resolution: 'QHD' })).toEqual(['Grand']);
+    expect(models({ screen_resolution: 'HD' })).toEqual(['Grand', 'Moyen', 'Petit']);
+  });
+
+  it('combine les exigences et les explique', () => {
+    const r = recommend(cat, prefs({ minimums: { storage_gb: 128, refresh_rate_hz: 90, screen_resolution: 'FHD' } }));
+    expect(r.results.map((p) => p.model).sort()).toEqual(['Grand', 'Moyen']);
+    expect(r.results[0].reasons.join(' ')).toMatch(/Répond à vos exigences/);
+  });
+
+  it('ELECTRE applique les mêmes exigences', () => {
+    const r = rankElectre(cat, prefs({ minimums: { ram_gb: 6 } }));
+    expect(r.results.map((p) => p.model).sort()).toEqual(['Grand', 'Moyen']);
+  });
+
+  it('refuse une exigence invalide (400)', async () => {
+    const res = await postReco({ minimums: { screen_resolution: '8K' } });
+    expect(res.status).toBe(400);
+    expect(res.body.field).toBe('minimums.screen_resolution');
+    expect((await postReco({ minimums: { storage_gb: -1 } })).body.field).toBe('minimums.storage_gb');
   });
 });
