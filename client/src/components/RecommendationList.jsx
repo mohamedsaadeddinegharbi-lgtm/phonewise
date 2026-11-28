@@ -4,6 +4,7 @@
 import { Link } from 'react-router-dom';
 import { formatPrice } from '../utils/format.js';
 import CompareButton from './CompareButton.jsx';
+import FavoriteButton from './FavoriteButton.jsx';
 
 function scoreColor(score) {
   if (score >= 70) return 'bg-success';
@@ -68,6 +69,7 @@ export default function RecommendationList({ result, method, highlightIds = [], 
             <div className="d-flex flex-wrap gap-2 align-items-center">
               <Link to={`/phones/${p.id}`} className="btn btn-sm btn-outline-primary">Voir la fiche</Link>
               <CompareButton id={p.id} />
+              <FavoriteButton id={p.id} />
             </div>
           </div>
         </div>

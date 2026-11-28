@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api } from '../api.js';
 import { formatPrice } from '../utils/format.js';
+import FavoriteButton from '../components/FavoriteButton.jsx';
+import CompareButton from '../components/CompareButton.jsx';
 
 const SPECS = [
   ['Système', (p) => p.os],
@@ -45,6 +47,10 @@ export default function PhoneDetail() {
               <h2 className="h6 text-muted mb-1">{phone.brand}</h2>
               <h1 className="h2 fw-bold">{phone.model}</h1>
               <p className="display-6 text-primary fw-bold">{formatPrice(phone.price_tnd)}</p>
+              <div className="d-flex flex-wrap gap-2">
+                <FavoriteButton id={phone.id} withLabel />
+                <CompareButton id={phone.id} />
+              </div>
             </div>
           </div>
           <table className="table table-striped mt-3 mb-0">
