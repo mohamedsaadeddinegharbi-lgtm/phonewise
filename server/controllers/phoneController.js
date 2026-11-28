@@ -22,6 +22,10 @@ const PHONE_FIELDS = {
   refresh_rate_hz: positiveInt('Taux de rafraîchissement', 65535),
   has_5g: { type: 'boolean', label: '5G' },
   image_url: { type: 'string', maxLength: 255, label: 'Image' },
+  // Lien vers la page du constructeur : https uniquement (pas de « javascript: » dans un lien cliquable)
+  official_url: {
+    type: 'string', maxLength: 255, label: 'Site officiel', pattern: /^https:\/\/\S+$/, patternMessage: 'Le site officiel doit être une adresse https://',
+  },
 };
 const REQUIRED = ['brand_id', 'model', 'os', 'price_tnd'];
 
