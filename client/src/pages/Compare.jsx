@@ -4,7 +4,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { api } from '../api.js';
-import { formatPrice } from '../utils/format.js';
+import { formatPrice, resolutionLabel } from '../utils/format.js';
 import { bestIndexes } from '../utils/compare.js';
 import { useCompare } from '../context/CompareContext.jsx';
 import Loader from '../components/Loader.jsx';
@@ -19,6 +19,7 @@ const ROWS = [
   ['Batterie', (p) => p.battery_mah, (p) => p.battery_mah && `${p.battery_mah} mAh`, 'max'],
   ['Appareil photo', (p) => p.main_camera_mp, (p) => p.main_camera_mp && `${p.main_camera_mp} MP`, 'max'],
   ['Écran', (p) => p.screen_inches, (p) => p.screen_inches && `${p.screen_inches} pouces`, 'max'],
+  ['Définition', (p) => ['HD', 'FHD', 'QHD'].indexOf(p.screen_resolution) + 1 || null, (p) => resolutionLabel(p.screen_resolution), 'max'],
   ['Rafraîchissement', (p) => p.refresh_rate_hz, (p) => p.refresh_rate_hz && `${p.refresh_rate_hz} Hz`, 'max'],
   ['5G', (p) => Boolean(p.has_5g), (p) => (p.has_5g ? 'Oui' : 'Non'), 'true'],
 ];

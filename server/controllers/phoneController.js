@@ -18,6 +18,7 @@ const PHONE_FIELDS = {
   battery_mah: positiveInt('Batterie', 65535),
   main_camera_mp: positiveInt('Appareil photo', 65535),
   screen_inches: positiveNumber('Écran', 99.9),
+  screen_resolution: { type: 'enum', values: ['HD', 'FHD', 'QHD'], label: 'Définition de l’écran' },
   refresh_rate_hz: positiveInt('Taux de rafraîchissement', 65535),
   has_5g: { type: 'boolean', label: '5G' },
   image_url: { type: 'string', maxLength: 255, label: 'Image' },

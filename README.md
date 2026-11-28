@@ -16,6 +16,7 @@ Full-stack project (React + Express + MySQL) delivered through a Jenkins CI/CD p
 ## Features
 - Account creation and login (JWT, bcrypt-hashed passwords), protected pages
 - **Personalised recommendation**: top 5 phones for a budget and priorities, with the reasons for each choice
+- **Minimum requirements**: storage, RAM, battery, screen refresh rate, screen definition (HD+, Full HD+, Quad HD+) and camera
 - **Two decision methods**: SAW (weighted sum, score out of 100) and ELECTRE I (outranking), or both side by side with the phones they agree on
 - **Comparator**: up to 3 phones face to face, the best value of each line highlighted, shareable URL (`/compare?ids=3,7,12`)
 - **Favourites**: heart button on every phone, "My favourites" page, stored per account
@@ -33,14 +34,14 @@ Full-stack project (React + Express + MySQL) delivered through a Jenkins CI/CD p
 | GET | `/api/phones/:id` | public |
 | POST / PUT / DELETE | `/api/phones[/:id]` | admin |
 | GET | `/api/brands` | public |
-| POST | `/api/recommendations` | authenticated. Body: `method` (`SAW` default, `ELECTRE`, `BOTH`), `budget`, `os`, `require5g`, `weights` (0-5 per criterion), `thresholds` `{ c, d }` for ELECTRE |
+| POST | `/api/recommendations` | authenticated. Body: `method` (`SAW` default, `ELECTRE`, `BOTH`), `budget`, `os`, `require5g`, `minimums` (`storage_gb`, `ram_gb`, `battery_mah`, `refresh_rate_hz`, `main_camera_mp`, `screen_resolution`), `weights` (0-5 per criterion), `thresholds` `{ c, d }` for ELECTRE |
 | GET | `/api/favorites` | authenticated |
 | POST / DELETE | `/api/favorites/:phoneId` | authenticated (POST is idempotent) |
 
 Invalid input returns `400 { "message": "...", "field": "..." }`.
 
 ## How the recommendation works
-1. **Constraints**: phones above the budget, with the wrong OS or without required 5G are filtered out.
+1. **Constraints**: phones above the budget, with the wrong OS, without required 5G or below a minimum requirement are filtered out.
 2. **Normalisation**: each criterion is scaled between 0 and 1 (min-max over the catalogue) so that GB, mAh, MP and prices become comparable. Camera resolution uses a log scale; for price, cheaper is better.
 3. **Weighted sum (SAW)**: score = Σ (weight × normalised value) / Σ weights × 100, with weights from 0 to 5 chosen by the user.
 4. **Explanation**: the criteria that contribute most to each phone's score are shown as reasons.

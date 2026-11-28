@@ -522,3 +522,15 @@ main.container {
   border-radius: 8px;
   border: 1px solid #e5e7eb;
 }
+
+/* Exigences minimales (recommandation) */
+.minimums {
+  background: #f9fafb;
+  border: 1px solid #eef0f4;
+  border-radius: 12px;
+  padding: 0.75rem 0.9rem;
+}
+
+.minimums summary {
+  cursor: pointer;
+}

@@ -199,3 +199,18 @@ describe('Requêtes trop volumineuses', () => {
     expect(res.status).toBe(413);
   });
 });
+
+describe('Définition de l’écran', () => {
+  it('refuse une définition inconnue à la création (400)', async () => {
+    const res = await request(app).post('/api/phones').set('Authorization', `Bearer ${token('admin')}`)
+      .send({ brand_id: 1, model: 'X', os: 'Android', price_tnd: 500, screen_resolution: '8K' });
+    expect(res.status).toBe(400);
+    expect(res.body.field).toBe('screen_resolution');
+  });
+
+  it('la liste renvoie la définition (colonne sélectionnée)', async () => {
+    db.query.mockResolvedValueOnce([[]]);
+    await request(app).get('/api/phones');
+    expect(db.query.mock.calls[0][0]).toMatch(/p\.screen_resolution/);
+  });
+});
