@@ -24,6 +24,13 @@ export function CompareProvider({ children }) {
     localStorage.setItem(KEY, JSON.stringify(ids));
   }, [ids]);
 
+  // Le message d'avertissement disparaît tout seul après 4 secondes
+  useEffect(() => {
+    if (!message) return undefined;
+    const timer = setTimeout(() => setMessage(''), 4000);
+    return () => clearTimeout(timer);
+  }, [message]);
+
   const toggle = useCallback((id) => {
     setMessage('');
     setIds((current) => {

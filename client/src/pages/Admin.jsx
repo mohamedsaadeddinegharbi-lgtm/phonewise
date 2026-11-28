@@ -29,7 +29,10 @@ export default function Admin() {
   return (
     <>
       <div className="d-flex justify-content-between align-items-center mb-3">
-        <h1 className="h3 fw-bold mb-0">Administration du catalogue</h1>
+        <div className="page-header mb-0">
+          <h1 className="h3">Administration du catalogue</h1>
+          <p>{phones.length} smartphone(s) au catalogue</p>
+        </div>
         <Link to="/admin/new" className="btn btn-primary">+ Ajouter un smartphone</Link>
       </div>
       {error && <div className="alert alert-danger">{error}</div>}

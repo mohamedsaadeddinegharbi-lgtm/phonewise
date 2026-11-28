@@ -22,8 +22,10 @@ export default function Favorites() {
 
   return (
     <>
-      <h1 className="h3 fw-bold">Mes favoris</h1>
-      <p className="text-muted">Les téléphones que vous avez mis de côté.</p>
+      <div className="page-header">
+        <h1 className="h3">Mes favoris</h1>
+        <p>Les téléphones que vous avez mis de côté.</p>
+      </div>
       {toggleError && <div className="alert alert-warning">{toggleError}</div>}
       {visible.length === 0 ? (
         <div className="card border-0 shadow-sm">
