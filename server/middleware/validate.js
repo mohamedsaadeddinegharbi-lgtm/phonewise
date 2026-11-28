@@ -37,12 +37,12 @@ function checkValue(rule, raw, name) {
 
     case 'int':
     case 'number': {
-      if (typeof raw === 'object' || typeof raw === 'boolean' || String(raw).trim() === '') {
-        return fail(`Le champ « ${label} » doit être un nombre`);
-      }
+      // Écriture décimale simple uniquement : on refuse 0x1F, 1e2, Infinity, "12abc"...
+      const isNumberLike = (typeof raw === 'number' && Number.isFinite(raw))
+        || (typeof raw === 'string' && /^-?\d+(\.\d+)?$/.test(raw.trim()));
+      if (!isNumberLike) return fail(`Le champ « ${label} » doit être un nombre`);
       const value = Number(raw);
-      if (Number.isNaN(value) || !Number.isFinite(value)) return fail(`Le champ « ${label} » doit être un nombre`);
-      if (rule.type === 'int' && !Number.isInteger(value)) return fail(`Le champ « ${label} » doit être un entier`);
+      if (rule.type === 'int' && !Number.isSafeInteger(value)) return fail(`Le champ « ${label} » doit être un entier`);
       if (rule.min !== undefined && value < rule.min) return fail(`Le champ « ${label} » doit être ≥ ${rule.min}`);
       if (rule.max !== undefined && value > rule.max) return fail(`Le champ « ${label} » doit être ≤ ${rule.max}`);
       return { value };

@@ -15,6 +15,8 @@
 const { CRITERIA, REASONS, scoreCriteria, applyConstraints } = require('./criteria');
 
 const DEFAULT_THRESHOLDS = { c: 0.7, d: 0.3 };
+// Tolérance pour les comparaisons aux seuils : en virgule flottante, 1.0 - 0.7 vaut 0.30000000000000004
+const EPSILON = 1e-9;
 
 // Critères pris en compte : ceux dont le poids est strictement positif
 const activeCriteria = (weights) => CRITERIA.filter((c) => weights[c] > 0);
@@ -23,7 +25,7 @@ function concordance(a, b, weights) {
   const active = activeCriteria(weights);
   const total = active.reduce((s, c) => s + weights[c], 0);
   if (total === 0) return 1;
-  const agree = active.filter((c) => a[c] >= b[c]).reduce((s, c) => s + weights[c], 0);
+  const agree = active.filter((c) => a[c] >= b[c] - EPSILON).reduce((s, c) => s + weights[c], 0);
   return agree / total;
 }
 
@@ -34,7 +36,7 @@ function discordance(a, b, weights) {
 // Matrice de surclassement : m[i][j] vaut true si l'alternative i surclasse l'alternative j
 function outranking(matrix, weights, { c, d }) {
   return matrix.map((a, i) => matrix.map((b, j) =>
-    i !== j && concordance(a, b, weights) >= c && discordance(a, b, weights) <= d));
+    i !== j && concordance(a, b, weights) >= c - EPSILON && discordance(a, b, weights) <= d + EPSILON));
 }
 
 // Explications d'un résultat

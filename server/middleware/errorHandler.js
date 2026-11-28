@@ -16,6 +16,9 @@ module.exports = (err, req, res, next) => {
     const known = FOREIGN_KEYS[constraint] || { status: 400, message: 'Référence inconnue' };
     return res.status(known.status).json({ message: known.message });
   }
+  if (err.type === 'entity.too.large') {
+    return res.status(413).json({ message: 'Requête trop volumineuse' });
+  }
   if (err.type === 'entity.parse.failed') {
     return res.status(400).json({ message: 'JSON invalide' });
   }
