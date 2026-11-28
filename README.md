@@ -60,7 +60,7 @@ Git workflow: `feature/*` → PR → `dev` → PR → `main` (protected) → tag
 
 ## Run the API locally (without Docker for the API)
 ```bash
-docker run -d --name pw-mysql -e MYSQL_ROOT_PASSWORD=rootpw -e MYSQL_DATABASE=phonewise -e MYSQL_USER=phonewise -e MYSQL_PASSWORD=phonewise -p 3306:3306 -v "$(pwd)/db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro" mysql:8.4
+docker run -d --name pw-mysql -e MYSQL_ROOT_PASSWORD=rootpw -e MYSQL_DATABASE=phonewise -e MYSQL_USER=phonewise -e MYSQL_PASSWORD=phonewise -p 3306:3306 -v "$(pwd)/db/init:/docker-entrypoint-initdb.d:ro" mysql:8.4
 cd server
 cp .env.example .env
 npm install

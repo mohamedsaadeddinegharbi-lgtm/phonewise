@@ -10,7 +10,7 @@ services:
       MYSQL_USER: phonewise
       MYSQL_PASSWORD: ${DB_PASSWORD:-phonewise}
     volumes:
-      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - ./db/init:/docker-entrypoint-initdb.d:ro   # scripts SQL exécutés dans l'ordre (001, 002...)
       - db-data:/var/lib/mysql
     healthcheck:
       test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uphonewise -p$$MYSQL_PASSWORD --silent"]

@@ -87,7 +87,7 @@ pipeline {
                               git log -10 --pretty=format:"- %%h %%s"
                             ) > reports\\release\\release-notes.txt
                         '''
-                        bat 'copy docker-compose.yml reports\\release\\ > nul & copy db\\init.sql reports\\release\\ > nul'
+                        bat 'copy docker-compose.yml reports\\release\\ > nul & copy db\\init\\*.sql reports\\release\\ > nul'
                         common.writeReport("Build versionne (tag ${env.TAG_NAME})", STAGES)
                         archiveArtifacts artifacts: 'reports/**', fingerprint: true
                     }
