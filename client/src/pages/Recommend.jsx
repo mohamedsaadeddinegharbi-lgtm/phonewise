@@ -125,11 +125,11 @@ export default function Recommend() {
               <h2 className="h6 text-uppercase text-muted mb-3">3. Mes priorités</h2>
               {CRITERIA.map((c) => (
                 <div className="mb-3" key={c.key}>
-                  <div className="d-flex justify-content-between">
+                  <div className="d-flex justify-content-between align-items-start gap-2">
                     <label className="form-label mb-0" htmlFor={`w-${c.key}`}>
                       {c.icon} {c.label} <span className="text-muted small">({c.hint})</span>
                     </label>
-                    <span className="badge bg-light text-dark border">{LEVELS[prefs.weights[c.key]]}</span>
+                    <span className="badge bg-light text-dark border text-nowrap">{LEVELS[prefs.weights[c.key]]}</span>
                   </div>
                   <input id={`w-${c.key}`} type="range" className="form-range" min="0" max="5" step="1"
                     value={prefs.weights[c.key]} onChange={(e) => setWeight(c.key, e.target.value)} />
