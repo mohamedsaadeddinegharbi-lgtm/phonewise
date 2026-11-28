@@ -4,7 +4,7 @@ import { api } from '../api.js';
 import { useAuth } from '../context/AuthContext.jsx';
 
 export default function Login() {
-  const { isAuthenticated, handleLogin } = useAuth();
+  const { isAuthenticated, handleLogin, sessionMessage } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [form, setForm] = useState({ username: '', password: '' });
@@ -41,6 +41,7 @@ export default function Login() {
         <div className="card shadow-sm border-0">
           <div className="card-body p-4">
             <h2 className="h5 mb-3">Connexion</h2>
+            {sessionMessage && !error && <div className="alert alert-warning py-2" role="status">{sessionMessage}</div>}
             {error && <div className="alert alert-danger py-2">{error}</div>}
             <form onSubmit={handleSubmit}>
               <div className="mb-3">
