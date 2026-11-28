@@ -1,6 +1,6 @@
 {
   "name": "phonewise-server",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "description": "PhoneWise API - Express MVC + MySQL + JWT",
   "main": "server.js",
   "scripts": {

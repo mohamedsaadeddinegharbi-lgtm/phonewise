@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.2.0]
+### Added
+- ELECTRE I outranking method (concordance, discordance, adjustable thresholds c and d), net-flow ranking and explanations.
+- Method choice on the recommendation page: SAW, ELECTRE I, or both side by side with the phones common to the two rankings.
+- Comparator for up to 3 phones (best value of each line highlighted, shareable URL) and `?ids=` filter on `GET /api/phones`.
+- Favourites: `favorites` table, `/api/favorites` endpoints, heart button and "My favourites" page.
+- Reusable validation middleware applied to every route (400 with the faulty field).
+- Clean logout and message when the session expires.
+- New visual identity: theme, responsive navigation bar, login/registration presentation panel, brand visuals for phones, footer.
+
+### Changed
+- Shared decision criteria moved to `services/criteria.js`; SAW engine renamed `services/sawService.js` (same results).
+- Database scripts moved to `db/init/` (`001_schema_seed.sql`, `002_favorites.sql`).
+- Foreign-key errors return a precise message (unknown brand, unknown phone).
+
 ## [1.1.0]
 ### Added
 - Personalised recommendation: budget, operating system and 5G constraints, priority sliders (performance, camera, battery, display, storage, price).
