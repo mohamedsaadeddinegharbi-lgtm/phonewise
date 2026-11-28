@@ -5,14 +5,14 @@ const db = require('../config/db');
 const SELECT_PHONE = `
   SELECT p.id, p.brand_id, b.name AS brand, p.model, p.os, p.price_tnd, p.release_year,
          p.ram_gb, p.storage_gb, p.battery_mah, p.main_camera_mp, p.screen_inches, p.screen_resolution,
-         p.refresh_rate_hz, p.has_5g, p.image_url
+         p.refresh_rate_hz, p.has_5g, p.image_url, p.official_url
   FROM phones p
   JOIN brands b ON b.id = p.brand_id`;
 
 // Colonnes modifiables (liste blanche : on n'écrit jamais une colonne venue du client sans contrôle)
 const FIELDS = [
   'brand_id', 'model', 'os', 'price_tnd', 'release_year', 'ram_gb', 'storage_gb',
-  'battery_mah', 'main_camera_mp', 'screen_inches', 'screen_resolution', 'refresh_rate_hz', 'has_5g', 'image_url',
+  'battery_mah', 'main_camera_mp', 'screen_inches', 'screen_resolution', 'refresh_rate_hz', 'has_5g', 'image_url', 'official_url',
 ];
 
 async function findAll({ brand, os, maxPrice, q, ids } = {}) {

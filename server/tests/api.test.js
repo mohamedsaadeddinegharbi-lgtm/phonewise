@@ -214,3 +214,20 @@ describe('Définition de l’écran', () => {
     expect(db.query.mock.calls[0][0]).toMatch(/p\.screen_resolution/);
   });
 });
+
+describe('Lien vers la page officielle', () => {
+  const create = (extra) => request(app).post('/api/phones').set('Authorization', `Bearer ${token('admin')}`)
+    .send({ brand_id: 1, model: 'X', os: 'Android', price_tnd: 500, ...extra });
+
+  it('refuse une adresse qui ne commence pas par https:// (400)', async () => {
+    const res = await create({ official_url: 'javascript:alert(1)' });
+    expect(res.status).toBe(400);
+    expect(res.body.field).toBe('official_url');
+  });
+
+  it('la liste renvoie le lien officiel (colonne sélectionnée)', async () => {
+    db.query.mockResolvedValueOnce([[]]);
+    await request(app).get('/api/phones');
+    expect(db.query.mock.calls[0][0]).toMatch(/p\.official_url/);
+  });
+});
