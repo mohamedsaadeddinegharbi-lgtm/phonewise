@@ -50,4 +50,7 @@ export const api = {
   deletePhone: (id) => request(`/phones/${id}`, { method: 'DELETE' }),
   getBrands: () => request('/brands'),
   getRecommendations: (preferences) => request('/recommendations', { method: 'POST', body: preferences }),
+  getFavorites: () => request('/favorites'),
+  addFavorite: (phoneId) => request(`/favorites/${phoneId}`, { method: 'POST' }),
+  removeFavorite: (phoneId) => request(`/favorites/${phoneId}`, { method: 'DELETE' }),
 };

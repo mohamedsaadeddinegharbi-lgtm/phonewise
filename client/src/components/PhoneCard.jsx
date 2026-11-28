@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { formatPrice } from '../utils/format.js';
 import CompareButton from './CompareButton.jsx';
+import FavoriteButton from './FavoriteButton.jsx';
 
 export default function PhoneCard({ id, brand, model, os, price_tnd, ram_gb, storage_gb, battery_mah, main_camera_mp, has_5g }) {
   return (
@@ -23,6 +24,7 @@ export default function PhoneCard({ id, brand, model, os, price_tnd, ram_gb, sto
         <div className="mt-auto d-flex justify-content-between align-items-center">
           <span className="fs-5 fw-bold text-primary">{formatPrice(price_tnd)}</span>
           <div className="d-flex gap-1">
+            <FavoriteButton id={id} />
             <CompareButton id={id} />
             <Link to={`/phones/${id}`} className="btn btn-outline-primary btn-sm">Détails</Link>
           </div>

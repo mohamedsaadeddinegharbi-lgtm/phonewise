@@ -21,6 +21,9 @@ export default function NavBar({ isAuthenticated, isAdmin, username, onLogout })
               <li className="nav-item">
                 <NavLink className="nav-link" to="/compare" style={linkStyle}>Comparer</NavLink>
               </li>
+              <li className="nav-item">
+                <NavLink className="nav-link" to="/favorites" style={linkStyle}>Mes favoris</NavLink>
+              </li>
             </>
           )}
           {isAdmin && (

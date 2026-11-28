@@ -17,6 +17,7 @@ app.use('/api/auth', require('./routes/authRoutes'));
 app.use('/api/phones', require('./routes/phoneRoutes'));
 app.use('/api/brands', require('./routes/brandRoutes'));
 app.use('/api/recommendations', require('./routes/recommendationRoutes'));
+app.use('/api/favorites', require('./routes/favoriteRoutes'));
 app.use('/api', (req, res) => res.status(404).json({ message: 'Route API inconnue' }));
 
 // --- Front React buildé (en production / dans Docker) ---

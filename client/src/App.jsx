@@ -11,6 +11,7 @@ import Admin from './pages/Admin.jsx';
 import PhoneEditor from './pages/PhoneEditor.jsx';
 import NotFound from './pages/NotFound.jsx';
 import Compare from './pages/Compare.jsx';
+import Favorites from './pages/Favorites.jsx';
 
 const router = createBrowserRouter([
   {
@@ -23,6 +24,7 @@ const router = createBrowserRouter([
       { path: 'phones', element: <ProtectedRoute><Phones /></ProtectedRoute> },
       { path: 'phones/:id', element: <ProtectedRoute><PhoneDetail /></ProtectedRoute> },
       { path: 'compare', element: <ProtectedRoute><Compare /></ProtectedRoute> },
+      { path: 'favorites', element: <ProtectedRoute><Favorites /></ProtectedRoute> },
       { path: 'admin', element: <ProtectedRoute adminOnly><Admin /></ProtectedRoute> },
       { path: 'admin/new', element: <ProtectedRoute adminOnly><PhoneEditor /></ProtectedRoute> },
       { path: 'admin/edit/:id', element: <ProtectedRoute adminOnly><PhoneEditor /></ProtectedRoute> },
