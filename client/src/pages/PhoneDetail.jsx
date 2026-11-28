@@ -68,7 +68,7 @@ export default function PhoneDetail() {
         <div className="col-lg-5">
           <div className="card border-0 shadow-sm h-100">
             <div className="card-body p-4">
-              <PhoneVisual brand={phone.brand} os={phone.os} has_5g={phone.has_5g} large />
+              <PhoneVisual brand={phone.brand} model={phone.model} os={phone.os} has_5g={phone.has_5g} image_url={phone.image_url} large />
               <div className="mt-4">
                 <div className="text-muted">{phone.brand}</div>
                 <h1 className="h2 fw-bold mb-1">{phone.model}</h1>

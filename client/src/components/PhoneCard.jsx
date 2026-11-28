@@ -4,10 +4,10 @@ import CompareButton from './CompareButton.jsx';
 import FavoriteButton from './FavoriteButton.jsx';
 import PhoneVisual from './PhoneVisual.jsx';
 
-export default function PhoneCard({ id, brand, model, os, price_tnd, ram_gb, storage_gb, battery_mah, main_camera_mp, has_5g }) {
+export default function PhoneCard({ id, brand, model, os, price_tnd, ram_gb, storage_gb, battery_mah, main_camera_mp, has_5g, image_url }) {
   return (
     <div className="card h-100 phone-card border-0 shadow-sm">
-      <PhoneVisual brand={brand} os={os} has_5g={has_5g} />
+      <PhoneVisual brand={brand} model={model} os={os} has_5g={has_5g} image_url={image_url} />
       <div className="card-body d-flex flex-column">
         <div className="small text-muted">{brand}</div>
         <h5 className="card-title fw-bold mb-2">
