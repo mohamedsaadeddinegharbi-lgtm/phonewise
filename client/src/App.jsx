@@ -10,6 +10,7 @@ import PhoneDetail from './pages/PhoneDetail.jsx';
 import Admin from './pages/Admin.jsx';
 import PhoneEditor from './pages/PhoneEditor.jsx';
 import NotFound from './pages/NotFound.jsx';
+import Compare from './pages/Compare.jsx';
 
 const router = createBrowserRouter([
   {
@@ -19,8 +20,9 @@ const router = createBrowserRouter([
       { index: true, element: <Login /> }, // la page de connexion est la première page
       { path: 'register', element: <Register /> },
       { path: 'recommend', element: <ProtectedRoute><Recommend /></ProtectedRoute> },
-      { path: 'phones', element:<ProtectedRoute><Phones /></ProtectedRoute> },
+      { path: 'phones', element: <ProtectedRoute><Phones /></ProtectedRoute> },
       { path: 'phones/:id', element: <ProtectedRoute><PhoneDetail /></ProtectedRoute> },
+      { path: 'compare', element: <ProtectedRoute><Compare /></ProtectedRoute> },
       { path: 'admin', element: <ProtectedRoute adminOnly><Admin /></ProtectedRoute> },
       { path: 'admin/new', element: <ProtectedRoute adminOnly><PhoneEditor /></ProtectedRoute> },
       { path: 'admin/edit/:id', element: <ProtectedRoute adminOnly><PhoneEditor /></ProtectedRoute> },

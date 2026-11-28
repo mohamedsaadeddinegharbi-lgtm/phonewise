@@ -20,3 +20,18 @@
 .d-contents {
   display: contents;
 }
+
+/* Barre du comparateur, fixée en bas de l'écran */
+.compare-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1030;
+  background: #212529;
+  color: #fff;
+}
+
+main.container {
+  padding-bottom: 5rem !important; /* la barre ne cache pas le bas des pages */
+}
