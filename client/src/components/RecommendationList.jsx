@@ -3,6 +3,7 @@
 // - ELECTRE : solde net de surclassement et badge « Meilleur choix ».
 import { Link } from 'react-router-dom';
 import { formatPrice } from '../utils/format.js';
+import CompareButton from './CompareButton.jsx';
 
 function scoreColor(score) {
   if (score >= 70) return 'bg-success';
@@ -66,6 +67,7 @@ export default function RecommendationList({ result, method, highlightIds = [], 
             </ul>
             <div className="d-flex flex-wrap gap-2 align-items-center">
               <Link to={`/phones/${p.id}`} className="btn btn-sm btn-outline-primary">Voir la fiche</Link>
+              <CompareButton id={p.id} />
             </div>
           </div>
         </div>
