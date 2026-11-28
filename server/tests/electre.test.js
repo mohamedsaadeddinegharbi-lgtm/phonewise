@@ -149,3 +149,20 @@ describe('rank (classement ELECTRE)', () => {
     expect([...flows].sort((a, b) => b - a)).toEqual(flows);
   });
 });
+
+describe('départage et explications', () => {
+  it('à solde net égal, un téléphone jamais surclassé passe devant', () => {
+    const { results } = rank(catalogue, prefs({}), { c: 0.5, d: 0.6 });
+    for (let i = 1; i < results.length; i += 1) {
+      const [a, b] = [results[i - 1], results[i]];
+      if (a.netFlow === b.netFlow) expect(a.outrankedBy).toBeLessThanOrEqual(b.outrankedBy);
+    }
+  });
+
+  it('cite d’abord les modèles surclassés les plus forts', () => {
+    // Endurance surclasse les 3 autres ; parmi eux, Cher surclasse le plus de modèles
+    const r = rank(catalogue, prefs({ weights: only('battery') }));
+    const names = r.results[0].reasons.find((x) => x.startsWith('Meilleur que'));
+    expect(names).toMatch(/^Meilleur que Cher/);
+  });
+});

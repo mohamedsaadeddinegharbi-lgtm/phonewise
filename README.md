@@ -49,7 +49,7 @@ Invalid input returns `400 { "message": "...", "field": "..." }`.
 - concordance C(a,b) = share of the total weight where *a* is at least as good as *b*;
 - discordance D(a,b) = largest lead of *b* over *a* on a single criterion (values are in [0, 1]);
 - *a* outranks *b* when C(a,b) ≥ c and D(a,b) ≤ d (defaults c = 0.70, d = 0.30, adjustable in the UI);
-- ranking by net flow = number of phones outranked − number of phones that outrank it; phones that no other phone outranks are flagged "best choice".
+- ranking by net flow = number of phones outranked − number of phones that outrank it (ties: least outranked, then cheapest); phones that no other phone outranks are flagged "best choice".
 
 A hand-computed example is documented in `server/tests/electre.test.js`. Design documents: `docs/cahier-des-charges.md`, `docs/conception/`.
 

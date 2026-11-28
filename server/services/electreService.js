@@ -6,7 +6,8 @@
 //    (les valeurs sont normalisées entre 0 et 1, donc l'amplitude de chaque critère vaut 1)
 //  - a surclasse b si C(a,b) ≥ c (assez de critères d'accord) ET D(a,b) ≤ d (aucun veto trop fort).
 //
-// Classement : solde net = (nombre de modèles que a surclasse) − (nombre de modèles qui surclassent a).
+// Classement : solde net = (nombre de modèles que a surclasse) − (nombre de modèles qui surclassent a) ;
+// à égalité, le téléphone le moins souvent surclassé passe devant, puis le moins cher.
 //
 // Simplification assumée : ELECTRE I définit un « noyau » (ensemble de meilleurs choix), qui n'existe pas
 // toujours lorsque le graphe de surclassement contient des cycles. Nous marquons plutôt comme
@@ -37,8 +38,13 @@ function outranking(matrix, weights, { c, d }) {
 }
 
 // Explications d'un résultat
-function explain(phone, index, { candidates, values, matrix, weights }) {
-  const beaten = candidates.filter((_, j) => matrix[index][j]);
+function explain(phone, index, { candidates, values, matrix, weights, strength }) {
+  // Modèles surclassés, les plus « forts » d'abord (ceux qui surclassent eux-mêmes le plus de modèles)
+  const beaten = candidates
+    .map((p, j) => ({ p, j }))
+    .filter(({ j }) => matrix[index][j])
+    .sort((x, y) => strength[y.j] - strength[x.j])
+    .map(({ p }) => p);
   const notOutranked = !matrix.some((row) => row[index]);
   const reasons = [];
 
@@ -69,6 +75,7 @@ function rank(catalogue, prefs, thresholds = DEFAULT_THRESHOLDS, limit = 5) {
   const candidates = applyConstraints(catalogue, prefs);
   const values = candidates.map(criteriaOf);
   const matrix = outranking(values, prefs.weights, parameters);
+  const strength = matrix.map((row) => row.filter(Boolean).length); // nombre de modèles surclassés
 
   const ranked = candidates.map((p, i) => {
     const outranks = matrix[i].filter(Boolean).length;
@@ -80,11 +87,14 @@ function rank(catalogue, prefs, thresholds = DEFAULT_THRESHOLDS, limit = 5) {
       outrankedBy,
       notOutranked: outrankedBy === 0,
       criteria: Object.fromEntries(CRITERIA.map((c) => [c, Math.round(values[i][c] * 100)])),
-      reasons: explain(p, i, { candidates, values, matrix, weights: prefs.weights }),
+      reasons: explain(p, i, { candidates, values, matrix, weights: prefs.weights, strength }),
     };
   });
 
-  ranked.sort((a, b) => b.netFlow - a.netFlow || Number(a.price_tnd) - Number(b.price_tnd));
+  // Tri : solde net, puis le moins souvent surclassé, puis le moins cher
+  ranked.sort((a, b) => b.netFlow - a.netFlow
+    || a.outrankedBy - b.outrankedBy
+    || Number(a.price_tnd) - Number(b.price_tnd));
 
   return {
     method: 'ELECTRE I (surclassement)',
