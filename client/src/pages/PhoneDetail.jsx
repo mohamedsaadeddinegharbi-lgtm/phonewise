@@ -77,7 +77,9 @@ export default function PhoneDetail() {
                 <div className="d-flex flex-wrap gap-2">
                   <FavoriteButton id={phone.id} withLabel size="md" />
                   <CompareButton id={phone.id} size="md" />
-                  <Link to="/recommend" className="btn btn-outline-primary">Trouver un modèle similaire</Link>
+                  {phone.official_url && (
+                    <a href={phone.official_url} target="_blank" rel="noopener noreferrer" className="btn btn-outline-primary">Site officiel ↗</a>
+                  )}
                 </div>
               </div>
             </div>

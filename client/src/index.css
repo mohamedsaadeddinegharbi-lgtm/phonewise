@@ -507,6 +507,18 @@ main.container {
   border: 1px solid #e5e7eb;
 }
 
+/* Détails affichés à la demande dans la carte (useState) */
+.extra-specs {
+  padding-top: 0.5rem;
+  border-top: 1px dashed #e5e7eb;
+}
+
+.official-link {
+  grid-column: 1 / -1;
+  font-weight: 600;
+  text-decoration: none;
+}
+
 /* Exigences minimales (recommandation) */
 .minimums {
   background: #f9fafb;

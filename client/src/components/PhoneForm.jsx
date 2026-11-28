@@ -3,7 +3,7 @@ import { useState } from 'react';
 
 const EMPTY = {
   brand_id: '', model: '', os: 'Android', price_tnd: '', release_year: '', ram_gb: '',
-  storage_gb: '', battery_mah: '', main_camera_mp: '', screen_inches: '', refresh_rate_hz: '', has_5g: false, image_url: '', screen_resolution: '',
+  storage_gb: '', battery_mah: '', main_camera_mp: '', screen_inches: '', refresh_rate_hz: '', has_5g: false, image_url: '', screen_resolution: '', official_url: '',
 };
 
 const NUMBER_FIELDS = [
@@ -101,6 +101,10 @@ export default function PhoneForm({ initial, brands, onSubmit, submitLabel }) {
           onChange={handleChange}
         />
         <div className="form-text">Laisser vide pour afficher le visuel aux couleurs de la marque.</div>
+      </div>
+      <div className="col-md-9">
+        <label className="form-label" htmlFor="official_url">Site officiel (page du constructeur)</label>
+        <input id="official_url" name="official_url" type="url" maxLength={255} className="form-control" placeholder="https://…" value={form.official_url} onChange={handleChange} />
       </div>
       <div className="col-md-3 d-flex align-items-end">
         {form.image_url && <img src={form.image_url} alt="Aperçu" className="img-preview" />}

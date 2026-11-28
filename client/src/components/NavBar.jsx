@@ -2,6 +2,9 @@
 import { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 
+// Lien actif en gras (comme demandé dans le TP7)
+const linkStyle = ({ isActive }) => ({ fontWeight: isActive ? 'bold' : 'normal' });
+
 const LINKS = [
   { to: '/recommend', label: 'Recommandation' },
   { to: '/phones', label: 'Catalogue', end: true },
@@ -35,12 +38,12 @@ export default function NavBar({ isAuthenticated, isAdmin, username, onLogout })
           <ul className="navbar-nav me-auto gap-lg-1 mt-2 mt-lg-0">
             {isAuthenticated && LINKS.map((l) => (
               <li className="nav-item" key={l.to}>
-                <NavLink className="nav-link" to={l.to} end={l.end} onClick={close}>{l.label}</NavLink>
+                <NavLink className="nav-link" to={l.to} end={l.end} style={linkStyle} onClick={close}>{l.label}</NavLink>
               </li>
             ))}
             {isAdmin && (
               <li className="nav-item">
-                <NavLink className="nav-link" to="/admin" onClick={close}>Administration</NavLink>
+                <NavLink className="nav-link" to="/admin" style={linkStyle} onClick={close}>Administration</NavLink>
               </li>
             )}
           </ul>
