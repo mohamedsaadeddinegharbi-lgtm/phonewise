@@ -1,0 +1,120 @@
+// Pipeline 3 : BUILD VERSIONNÉ, déclenché par un tag vX.Y.Z (ex. v1.0.0).
+// Job Jenkins : Multibranch Pipeline "phonewise-release" (découverte des tags uniquement).
+// Produit l'image phonewise:<version> et archive les artefacts de la version.
+def common = null
+def STAGES = ['Checkout', 'Setup', 'Build (Node 22)', 'Build (Node 24)', 'Test', 'Run (Docker)', 'Smoke Test', 'Archive Artifacts', 'Cleanup']
+
+pipeline {
+    agent any
+
+    options {
+        timestamps()
+        skipDefaultCheckout(true)
+        disableConcurrentBuilds()
+        timeout(time: 30, unit: 'MINUTES')
+        buildDiscarder(logRotator(numToKeepStr: '30', artifactNumToKeepStr: '30'))
+    }
+
+    environment {
+        COMPOSE_PROJECT_NAME = "phonewise-release-${env.BUILD_NUMBER}"
+        APP_PORT      = '5003'
+        RELEASE_IMAGE = "phonewise:${env.TAG_NAME}"
+        IMG_NODE22    = "phonewise:${env.TAG_NAME}"
+        IMG_NODE24    = "phonewise-ci:${env.TAG_NAME}-node24"
+        APP_IMAGE     = "phonewise:${env.TAG_NAME}"
+        JWT_SECRET    = "ci-${env.BUILD_TAG}"
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                script {
+                    // Seuls les tags de version au format vX.Y.Z sont acceptés
+                    if (!(env.TAG_NAME ==~ /v\d+\.\d+\.\d+/)) {
+                        error("Tag '${env.TAG_NAME}' invalide : format attendu vX.Y.Z")
+                    }
+                    def scmVars = checkout scm
+                    env.GIT_COMMIT = scmVars.GIT_COMMIT
+                    bat 'if exist reports rmdir /s /q reports'
+                    bat 'mkdir reports\\release'
+                    bat 'git log -1 --pretty=format:"%%h - %%s" > reports\\commit.txt & type reports\\commit.txt'
+                    common = load 'jenkins/common.groovy'
+                    common.results['Checkout'] = 'PASSED'
+                }
+            }
+        }
+
+        stage('Setup') {
+            steps { script { common.track('Setup') { common.setup() } } }
+        }
+
+        stage('Build') {
+            parallel {
+                // L'image Node 22 est l'image officielle de la version
+                stage('Build (Node 22)') {
+                    steps { script { common.track('Build (Node 22)') { common.buildImage('22', env.IMG_NODE22) } } }
+                }
+                // L'image Node 24 sert à vérifier la compatibilité avec la version LTS suivante
+                stage('Build (Node 24)') {
+                    steps { script { common.track('Build (Node 24)') { common.buildImage('24', env.IMG_NODE24) } } }
+                }
+            }
+        }
+
+        stage('Test') {
+            steps { script { common.track('Test') { common.runTests('22') } } }
+        }
+
+        stage('Run (Docker)') {
+            steps { script { common.track('Run (Docker)') { common.runApp() } } }
+        }
+
+        stage('Smoke Test') {
+            steps { script { common.track('Smoke Test') { common.smokeTest() } } }
+        }
+
+        stage('Archive Artifacts') {
+            steps {
+                script {
+                    common.track('Archive Artifacts') {
+                        // Paquet de la version : fiche de l'image, notes de version, fichiers de déploiement
+                        bat "docker image inspect %RELEASE_IMAGE% --format \"Image : %RELEASE_IMAGE%{{println}}Id : {{.Id}}{{println}}Taille : {{.Size}} octets{{println}}Creee le : {{.Created}}\" > reports\\release\\image-info.txt"
+                        bat '''
+                            (
+                              echo PhoneWise %TAG_NAME%
+                              echo.
+                              echo Derniers commits :
+                              git log -10 --pretty=format:"- %%h %%s"
+                            ) > reports\\release\\release-notes.txt
+                        '''
+                        bat 'copy docker-compose.yml reports\\release\\ > nul & copy db\\init.sql reports\\release\\ > nul'
+                        common.writeReport("Build versionne (tag ${env.TAG_NAME})", STAGES)
+                        archiveArtifacts artifacts: 'reports/**', fingerprint: true
+                    }
+                }
+            }
+        }
+
+        stage('Cleanup') {
+            // L'image phonewise:<version> est conservée : c'est le livrable de la version
+            steps { script { common.track('Cleanup') { common.cleanup([env.IMG_NODE24]) } } }
+        }
+    }
+
+    post {
+        always {
+            script {
+                if (common) {
+                    if (common.results['Cleanup'] != 'PASSED') {
+                        common.cleanup([env.IMG_NODE24])
+                        common.results['Cleanup'] = 'PASSED (post)'
+                    }
+                    common.writeReport("Build versionne (tag ${env.TAG_NAME})", STAGES)
+                }
+            }
+            archiveArtifacts artifacts: 'reports/**', allowEmptyArchive: true
+        }
+        success { echo "VERSION ${env.TAG_NAME} : PASSED - image ${env.RELEASE_IMAGE} disponible" }
+        failure { echo "VERSION ${env.TAG_NAME} : FAILED - consulter reports/pipeline-report.txt" }
+    }
+}
