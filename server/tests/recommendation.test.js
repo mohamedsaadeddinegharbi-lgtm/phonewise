@@ -6,7 +6,8 @@ const request = require('supertest');
 const jwt = require('jsonwebtoken');
 const db = require('../config/db');
 const app = require('../app');
-const { recommend, validatePreferences } = require('../services/recommendationService');
+const { recommend } = require('../services/sawService');
+const { normalizePreferences } = require('../services/criteria');
 
 const phone = (id, overrides) => ({
   id, brand: 'B', model: `P${id}`, os: 'Android', price_tnd: 1000, release_year: 2024, ram_gb: 8,
@@ -21,19 +22,31 @@ const catalogue = [
   phone(4, { model: 'Basique', ram_gb: 3, storage_gb: 64, battery_mah: 4500, main_camera_mp: 13, price_tnd: 400 }),
 ];
 
-const prefs = (body) => validatePreferences(body).prefs;
+const prefs = (body) => normalizePreferences(body);
+const userToken = () => jwt.sign({ id: 1, username: 'u', role: 'user' }, 'test-secret');
+const postReco = (body) => request(app).post('/api/recommendations').set('Authorization', `Bearer ${userToken()}`).send(body);
 
-describe('validatePreferences', () => {
+describe('préférences', () => {
   it('applique un poids par défaut de 3', () => {
     expect(prefs({}).weights.camera).toBe(3);
   });
 
-  it('refuse un poids hors de 0..5', () => {
-    expect(validatePreferences({ weights: { camera: 9 } }).error).toMatch(/camera/);
+  it('refuse un poids hors de 0..5 (400)', async () => {
+    const res = await postReco({ weights: { camera: 9 } });
+    expect(res.status).toBe(400);
+    expect(res.body.field).toBe('weights.camera');
   });
 
-  it('refuse un budget négatif', () => {
-    expect(validatePreferences({ budget: -10 }).error).toBeDefined();
+  it('refuse un budget négatif (400)', async () => {
+    const res = await postReco({ budget: -10 });
+    expect(res.status).toBe(400);
+    expect(res.body.field).toBe('budget');
+  });
+
+  it('refuse un système inconnu (400)', async () => {
+    const res = await postReco({ os: 'Windows' });
+    expect(res.status).toBe(400);
+    expect(res.body.field).toBe('os');
   });
 });
 
@@ -84,5 +97,57 @@ describe('POST /api/recommendations', () => {
     expect(res.status).toBe(200);
     expect(res.body.results.length).toBeLessThanOrEqual(5);
     expect(res.body.results[0]).toHaveProperty('reasons');
+  });
+});
+
+describe('POST /api/recommendations – méthodes', () => {
+  const withCatalogue = () => db.query.mockResolvedValueOnce([catalogue]);
+  beforeEach(() => db.query.mockReset());
+
+  it('SAW par défaut (compatibilité)', async () => {
+    withCatalogue();
+    const res = await postReco({});
+    expect(res.status).toBe(200);
+    expect(res.body.method).toMatch(/SAW/);
+  });
+
+  it('ELECTRE avec les seuils par défaut', async () => {
+    withCatalogue();
+    const res = await postReco({ method: 'ELECTRE' });
+    expect(res.status).toBe(200);
+    expect(res.body.parameters).toEqual({ c: 0.7, d: 0.3 });
+  });
+
+  it('ELECTRE complète un seuil partiel', async () => {
+    withCatalogue();
+    const res = await postReco({ method: 'ELECTRE', thresholds: { c: 0.8 } });
+    expect(res.body.parameters).toEqual({ c: 0.8, d: 0.3 });
+  });
+
+  it('BOTH renvoie les deux classements et les téléphones communs', async () => {
+    withCatalogue();
+    const res = await postReco({ method: 'BOTH' });
+    expect(res.status).toBe(200);
+    expect(Object.keys(res.body).sort()).toEqual(['common', 'electre', 'saw']);
+    const sawIds = res.body.saw.results.map((p) => p.id);
+    const electreIds = res.body.electre.results.map((p) => p.id);
+    res.body.common.forEach((id) => { expect(sawIds).toContain(id); expect(electreIds).toContain(id); });
+    expect(db.query).toHaveBeenCalledTimes(1); // catalogue chargé une seule fois
+  });
+
+  it('refuse une méthode inconnue et un seuil hors bornes', async () => {
+    expect((await postReco({ method: 'TOPSIS' })).body.field).toBe('method');
+    const res = await postReco({ method: 'ELECTRE', thresholds: { c: 0.2 } });
+    expect(res.status).toBe(400);
+    expect(res.body.field).toBe('thresholds.c');
+  });
+
+  it('ELECTRE avec tous les poids à 0', async () => {
+    withCatalogue();
+    const zero = { performance: 0, camera: 0, battery: 0, display: 0, storage: 0, price: 0 };
+    const res = await postReco({ method: 'ELECTRE', weights: zero });
+    expect(res.status).toBe(200);
+    expect(res.body.results.length).toBeGreaterThan(0);
+    res.body.results.forEach((p) => expect(Number.isNaN(p.netFlow)).toBe(false));
   });
 });

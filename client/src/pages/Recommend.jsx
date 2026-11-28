@@ -1,9 +1,11 @@
-// Recommandation personnalisée : l'utilisateur indique ses contraintes (budget, système, 5G)
-// et l'importance de chaque critère (0 à 5). L'API renvoie le top 5 avec un score et une explication.
+// Recommandation personnalisée : l'utilisateur indique ses contraintes (budget, système, 5G),
+// l'importance de chaque critère (0 à 5) et la méthode de décision :
+//  - SAW : somme pondérée, score sur 100 ;
+//  - ELECTRE I : surclassement (concordance / discordance) ;
+//  - les deux côte à côte, pour comparer les classements.
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
 import { api } from '../api.js';
-import { formatPrice } from '../utils/format.js';
+import RecommendationList from '../components/RecommendationList.jsx';
 
 const CRITERIA = [
   { key: 'performance', label: 'Performances', icon: '⚡', hint: 'RAM, modèle récent' },
@@ -16,18 +18,20 @@ const CRITERIA = [
 
 const LEVELS = ['Sans importance', 'Très peu', 'Peu', 'Moyen', 'Important', 'Essentiel'];
 
+const METHODS = [
+  { key: 'SAW', label: 'SAW', hint: 'Somme pondérée : un score sur 100 pour chaque téléphone' },
+  { key: 'ELECTRE', label: 'ELECTRE I', hint: 'Surclassement : un téléphone est retenu s’il bat les autres sur assez de critères, sans gros point faible' },
+  { key: 'BOTH', label: 'Comparer les deux', hint: 'Les deux classements côte à côte' },
+];
+
 const INITIAL = {
+  method: 'SAW',
+  thresholds: { c: 0.7, d: 0.3 },
   budget: '',
   os: '',
   require5g: false,
   weights: { performance: 3, camera: 3, battery: 3, display: 3, storage: 3, price: 3 },
 };
-
-function scoreColor(score) {
-  if (score >= 70) return 'bg-success';
-  if (score >= 50) return 'bg-primary';
-  return 'bg-secondary';
-}
 
 export default function Recommend() {
   const [prefs, setPrefs] = useState(INITIAL);
@@ -36,13 +40,16 @@ export default function Recommend() {
   const [loading, setLoading] = useState(false);
 
   const setWeight = (key, value) => setPrefs({ ...prefs, weights: { ...prefs.weights, [key]: Number(value) } });
+  const setThreshold = (key, value) => setPrefs({ ...prefs, thresholds: { ...prefs.thresholds, [key]: Number(value) } });
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
     setLoading(true);
     try {
-      setResult(await api.getRecommendations(prefs));
+      const { thresholds, ...rest } = prefs;
+      const body = prefs.method === 'SAW' ? rest : prefs;
+      setResult({ method: prefs.method, data: await api.getRecommendations(body) });
     } catch (err) {
       setError(err.message);
       setResult(null);
@@ -53,14 +60,47 @@ export default function Recommend() {
 
   return (
     <>
-      <h1 className="h3 fw-bold">Trouver mon smartphone</h1>
-      <p className="text-muted">Indiquez votre budget et ce qui compte pour vous : PhoneWise classe les téléphones et explique ses choix.</p>
+      <div className="page-header">
+        <h1 className="h3">Trouver mon smartphone</h1>
+        <p>Indiquez votre budget et ce qui compte pour vous : PhoneWise classe les téléphones et explique ses choix.</p>
+      </div>
 
       <div className="row g-4">
-        <div className="col-lg-5">
+        <div className="col-lg-5 col-xl-4">
           <form onSubmit={handleSubmit} className="card border-0 shadow-sm">
             <div className="card-body p-4">
-              <h2 className="h6 text-uppercase text-muted mb-3">1. Mes contraintes</h2>
+              <h2 className="h6 text-uppercase text-muted mb-3">1. Méthode de décision</h2>
+              <div className="d-flex gap-2 mb-2 method-switch" role="group" aria-label="Méthode de décision">
+                {METHODS.map((m) => (
+                  <span key={m.key} className="d-contents">
+                    <input type="radio" className="btn-check" name="method" id={`m-${m.key}`} autoComplete="off"
+                      checked={prefs.method === m.key} onChange={() => setPrefs({ ...prefs, method: m.key })} />
+                    <label className="btn btn-outline-primary btn-sm flex-fill" htmlFor={`m-${m.key}`}>{m.label}</label>
+                  </span>
+                ))}
+              </div>
+              <p className="small text-muted mb-3">{METHODS.find((m) => m.key === prefs.method).hint}</p>
+              {prefs.method !== 'SAW' && (
+                <details className="mb-4 small">
+                  <summary className="text-primary">Options avancées (seuils ELECTRE)</summary>
+                  <div className="mt-2">
+                    <label className="form-label mb-0" htmlFor="t-c">
+                      Seuil de concordance c = <strong>{prefs.thresholds.c.toFixed(2)}</strong>
+                      <span className="text-muted"> (part minimale des critères en accord)</span>
+                    </label>
+                    <input id="t-c" type="range" className="form-range" min="0.5" max="1" step="0.05"
+                      value={prefs.thresholds.c} onChange={(e) => setThreshold('c', e.target.value)} />
+                    <label className="form-label mb-0" htmlFor="t-d">
+                      Seuil de discordance d = <strong>{prefs.thresholds.d.toFixed(2)}</strong>
+                      <span className="text-muted"> (plus grand retard toléré sur un critère)</span>
+                    </label>
+                    <input id="t-d" type="range" className="form-range" min="0" max="1" step="0.05"
+                      value={prefs.thresholds.d} onChange={(e) => setThreshold('d', e.target.value)} />
+                  </div>
+                </details>
+              )}
+
+              <h2 className="h6 text-uppercase text-muted mb-3">2. Mes contraintes</h2>
               <div className="row g-2 mb-3">
                 <div className="col-6">
                   <label className="form-label" htmlFor="budget">Budget max (DT)</label>
@@ -82,7 +122,7 @@ export default function Recommend() {
                 <label className="form-check-label" htmlFor="require5g">5G obligatoire</label>
               </div>
 
-              <h2 className="h6 text-uppercase text-muted mb-3">2. Mes priorités</h2>
+              <h2 className="h6 text-uppercase text-muted mb-3">3. Mes priorités</h2>
               {CRITERIA.map((c) => (
                 <div className="mb-3" key={c.key}>
                   <div className="d-flex justify-content-between">
@@ -108,7 +148,7 @@ export default function Recommend() {
           </form>
         </div>
 
-        <div className="col-lg-7">
+        <div className="col-lg-7 col-xl-8">
           {error && <div className="alert alert-danger">{error}</div>}
           {!result && !error && (
             <div className="card border-0 shadow-sm h-100">
@@ -118,40 +158,31 @@ export default function Recommend() {
               </div>
             </div>
           )}
-          {result && (
+          {result && result.method !== 'BOTH' && (
             <>
               <p className="text-muted small mb-2">
-                {result.candidates} téléphone(s) respectent vos contraintes · méthode : {result.method}
+                {result.data.candidates} téléphone(s) respectent vos contraintes · méthode : {result.data.method}
+                {result.data.parameters && ` (c = ${result.data.parameters.c}, d = ${result.data.parameters.d})`}
               </p>
-              {result.results.length === 0 && (
-                <div className="alert alert-info">Aucun téléphone ne correspond. Essayez d’augmenter votre budget ou de retirer une contrainte.</div>
-              )}
-              {result.results.map((p, i) => (
-                <div className="card border-0 shadow-sm mb-3" key={p.id}>
-                  <div className="card-body">
-                    <div className="d-flex justify-content-between align-items-start">
-                      <div>
-                        <span className={`badge ${i === 0 ? 'bg-warning text-dark' : 'bg-light text-dark border'} me-2`}>#{i + 1}</span>
-                        <span className="text-muted">{p.brand}</span>
-                        <h3 className="h5 fw-bold mb-1">{p.model}</h3>
-                        <span className="fw-bold text-primary">{formatPrice(p.price_tnd)}</span>
-                      </div>
-                      <div className="text-end">
-                        <div className="small text-muted">Score</div>
-                        <div className="fs-3 fw-bold">{p.score}<span className="fs-6 text-muted">/100</span></div>
-                      </div>
-                    </div>
-                    <div className="progress my-2" style={{ height: 8 }} role="progressbar" aria-valuenow={p.score} aria-valuemin="0" aria-valuemax="100">
-                      <div className={`progress-bar ${scoreColor(p.score)}`} style={{ width: `${p.score}%` }} />
-                    </div>
-                    <div className="small fw-semibold mb-1">Pourquoi ce choix :</div>
-                    <ul className="small mb-2">
-                      {p.reasons.map((r) => <li key={r}>{r}</li>)}
-                    </ul>
-                    <Link to={`/phones/${p.id}`} className="btn btn-sm btn-outline-primary">Voir la fiche</Link>
-                  </div>
+              <RecommendationList result={result.data} method={result.method} />
+            </>
+          )}
+          {result && result.method === 'BOTH' && (
+            <>
+              <div className="alert alert-light border small">
+                <strong>{result.data.common.length} téléphone(s) sur 5</strong> sont communs aux deux méthodes.
+                {' '}{result.data.saw.candidates} téléphone(s) respectent vos contraintes.
+              </div>
+              <div className="row g-3">
+                <div className="col-xl-6">
+                  <h2 className="h6 fw-bold">SAW <span className="text-muted fw-normal">· somme pondérée</span></h2>
+                  <RecommendationList result={result.data.saw} method="SAW" highlightIds={result.data.common} compact />
                 </div>
-              ))}
+                <div className="col-xl-6">
+                  <h2 className="h6 fw-bold">ELECTRE I <span className="text-muted fw-normal">· surclassement</span></h2>
+                  <RecommendationList result={result.data.electre} method="ELECTRE" highlightIds={result.data.common} compact />
+                </div>
+              </div>
             </>
           )}
         </div>

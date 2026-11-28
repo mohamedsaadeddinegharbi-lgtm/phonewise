@@ -1,4 +1,4 @@
-// CONTROLLER : valide les données, appelle le Model, renvoie la réponse.
+// CONTROLLER : reçoit les données validées, appelle le Model, renvoie la réponse.
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const User = require('../models/userModel');
@@ -16,17 +16,28 @@ function publicUser(user) {
   return { id: user.id, username: user.username, role: user.role };
 }
 
+// Règles de validation (appliquées par le middleware validate dans routes/authRoutes.js)
+const USERNAME_RULE = {
+  type: 'string',
+  required: true,
+  label: 'Nom d’utilisateur',
+  pattern: /^[a-zA-Z0-9_.-]{3,30}$/,
+  patternMessage: 'Nom d’utilisateur : 3 à 30 caractères (lettres, chiffres, _ . -)',
+};
+const authSchemas = {
+  register: {
+    username: USERNAME_RULE,
+    // Le mot de passe n'est jamais modifié (pas de trim) : il est haché tel quel
+    password: { type: 'string', required: true, trim: false, minLength: 6, label: 'Mot de passe' },
+  },
+  login: {
+    username: { type: 'string', required: true, label: 'Nom d’utilisateur' },
+    password: { type: 'string', required: true, trim: false, label: 'Mot de passe' },
+  },
+};
+
 async function register(req, res) {
-  const { username, password } = req.body || {};
-  if (!username || !password) {
-    return res.status(400).json({ message: 'Nom d’utilisateur et mot de passe obligatoires' });
-  }
-  if (!/^[a-zA-Z0-9_.-]{3,30}$/.test(username)) {
-    return res.status(400).json({ message: 'Nom d’utilisateur : 3 à 30 caractères (lettres, chiffres, _ . -)' });
-  }
-  if (password.length < 6) {
-    return res.status(400).json({ message: 'Le mot de passe doit contenir au moins 6 caractères' });
-  }
+  const { username, password } = req.valid.body;
   if (await User.findByUsername(username)) {
     return res.status(409).json({ message: 'Ce nom d’utilisateur est déjà pris' });
   }
@@ -37,10 +48,7 @@ async function register(req, res) {
 }
 
 async function login(req, res) {
-  const { username, password } = req.body || {};
-  if (!username || !password) {
-    return res.status(400).json({ message: 'Nom d’utilisateur et mot de passe obligatoires' });
-  }
+  const { username, password } = req.valid.body;
   const user = await User.findByUsername(username);
   // Même message dans les deux cas : on ne révèle pas si le compte existe
   if (!user || !(await bcrypt.compare(password, user.password_hash))) {
@@ -53,4 +61,4 @@ function me(req, res) {
   return res.json({ user: req.user });
 }
 
-module.exports = { register, login, me };
+module.exports = { register, login, me, authSchemas };

@@ -88,3 +88,87 @@ describe('Téléphones', () => {
     expect(res.status).toBe(404);
   });
 });
+
+describe('Validation des entrées', () => {
+  const admin = () => `Bearer ${token('admin')}`;
+
+  it('GET /api/phones/abc → 400 avec field id', async () => {
+    const res = await request(app).get('/api/phones/abc');
+    expect(res.status).toBe(400);
+    expect(res.body.field).toBe('id');
+  });
+
+  it('GET /api/phones?os=Windows → 400', async () => {
+    const res = await request(app).get('/api/phones?os=Windows');
+    expect(res.status).toBe(400);
+  });
+
+  it('POST /api/phones avec un prix négatif → 400 sur price_tnd', async () => {
+    const res = await request(app).post('/api/phones').set('Authorization', admin())
+      .send({ brand_id: 1, model: 'X', os: 'Android', price_tnd: -5 });
+    expect(res.status).toBe(400);
+    expect(res.body.field).toBe('price_tnd');
+  });
+
+  it('inscription avec un nom d’utilisateur invalide → message exact', async () => {
+    const res = await request(app).post('/api/auth/register').send({ username: 'a b', password: 'secret1' });
+    expect(res.status).toBe(400);
+    expect(res.body.message).toBe('Nom d’utilisateur : 3 à 30 caractères (lettres, chiffres, _ . -)');
+  });
+
+  it('le mot de passe n’est jamais modifié (pas de trim)', async () => {
+    const hash = bcrypt.hashSync(' secret1 ', 4);
+    db.query.mockResolvedValueOnce([[{ id: 1, username: 'ali', password_hash: hash, role: 'user' }]]);
+    const res = await request(app).post('/api/auth/login').send({ username: 'ali', password: ' secret1 ' });
+    expect(res.status).toBe(200);
+  });
+
+  it('clé étrangère fk_phone_brand → 400 « Marque inconnue »', async () => {
+    db.query.mockRejectedValueOnce(Object.assign(new Error('fk'), {
+      code: 'ER_NO_REFERENCED_ROW_2',
+      sqlMessage: 'Cannot add or update a child row: a foreign key constraint fails (`phonewise`.`phones`, CONSTRAINT `fk_phone_brand` FOREIGN KEY (`brand_id`) REFERENCES `brands` (`id`))',
+    }));
+    const res = await request(app).post('/api/phones').set('Authorization', admin())
+      .send({ brand_id: 99, model: 'X', os: 'Android', price_tnd: 500 });
+    expect(res.status).toBe(400);
+    expect(res.body.message).toBe('Marque inconnue');
+  });
+
+  it('clé étrangère inconnue → 400 « Référence inconnue »', async () => {
+    db.query.mockRejectedValueOnce(Object.assign(new Error('fk'), {
+      code: 'ER_NO_REFERENCED_ROW_2', sqlMessage: 'CONSTRAINT `fk_autre` FOREIGN KEY',
+    }));
+    const res = await request(app).post('/api/phones').set('Authorization', admin())
+      .send({ brand_id: 1, model: 'X', os: 'Android', price_tnd: 500 });
+    expect(res.status).toBe(400);
+    expect(res.body.message).toBe('Référence inconnue');
+  });
+});
+
+describe('Filtre ids (comparateur)', () => {
+  it('?ids=3,7 → requête IN avec les identifiants', async () => {
+    db.query.mockResolvedValueOnce([[]]);
+    const res = await request(app).get('/api/phones?ids=3,7');
+    expect(res.status).toBe(200);
+    expect(db.query.mock.calls[0][0]).toMatch(/p\.id IN \(\?\)/);
+    expect(db.query.mock.calls[0][1]).toEqual([[3, 7]]);
+  });
+
+  it('espaces et doublons sont tolérés', async () => {
+    db.query.mockResolvedValueOnce([[]]);
+    await request(app).get('/api/phones').query({ ids: ' 3, 3,7' });
+    expect(db.query.mock.calls[0][1]).toEqual([[3, 7]]);
+  });
+
+  it('plus de 3 identifiants ou une valeur non numérique → 400', async () => {
+    expect((await request(app).get('/api/phones?ids=1,2,3,4')).status).toBe(400);
+    expect((await request(app).get('/api/phones?ids=abc')).status).toBe(400);
+  });
+
+  it('identifiant inconnu → 200 avec une liste vide', async () => {
+    db.query.mockResolvedValueOnce([[]]);
+    const res = await request(app).get('/api/phones?ids=999');
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual([]);
+  });
+});

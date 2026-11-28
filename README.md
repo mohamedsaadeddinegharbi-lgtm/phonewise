@@ -15,9 +15,13 @@ Full-stack project (React + Express + MySQL) delivered through a Jenkins CI/CD p
 
 ## Features
 - Account creation and login (JWT, bcrypt-hashed passwords), protected pages
-- **Personalised recommendation**: top 5 phones for a budget and priorities, with a score and the reasons for each choice
+- **Personalised recommendation**: top 5 phones for a budget and priorities, with the reasons for each choice
+- **Two decision methods**: SAW (weighted sum, score out of 100) and ELECTRE I (outranking), or both side by side with the phones they agree on
+- **Comparator**: up to 3 phones face to face, the best value of each line highlighted, shareable URL (`/compare?ids=3,7,12`)
+- **Favourites**: heart button on every phone, "My favourites" page, stored per account
 - Catalogue with search and filters (brand, OS, budget), phone details
 - Administration (admin role): add, edit, delete phones
+- Robustness: every input validated server-side (400 with the faulty field), clean logout and message when the session expires
 
 ## API
 | Method | Route | Access |
@@ -25,11 +29,15 @@ Full-stack project (React + Express + MySQL) delivered through a Jenkins CI/CD p
 | GET | `/api/health` | public (API + database status) |
 | POST | `/api/auth/register`, `/api/auth/login` | public, returns a JWT |
 | GET | `/api/auth/me` | authenticated |
-| GET | `/api/phones?brand=&os=&maxPrice=&q=` | public |
+| GET | `/api/phones?brand=&os=&maxPrice=&q=&ids=` | public (`ids`: 1 to 3 comma-separated ids, for the comparator) |
 | GET | `/api/phones/:id` | public |
 | POST / PUT / DELETE | `/api/phones[/:id]` | admin |
 | GET | `/api/brands` | public |
-| POST | `/api/recommendations` | authenticated |
+| POST | `/api/recommendations` | authenticated. Body: `method` (`SAW` default, `ELECTRE`, `BOTH`), `budget`, `os`, `require5g`, `weights` (0-5 per criterion), `thresholds` `{ c, d }` for ELECTRE |
+| GET | `/api/favorites` | authenticated |
+| POST / DELETE | `/api/favorites/:phoneId` | authenticated (POST is idempotent) |
+
+Invalid input returns `400 { "message": "...", "field": "..." }`.
 
 ## How the recommendation works
 1. **Constraints**: phones above the budget, with the wrong OS or without required 5G are filtered out.
@@ -37,11 +45,22 @@ Full-stack project (React + Express + MySQL) delivered through a Jenkins CI/CD p
 3. **Weighted sum (SAW)**: score = Σ (weight × normalised value) / Σ weights × 100, with weights from 0 to 5 chosen by the user.
 4. **Explanation**: the criteria that contribute most to each phone's score are shown as reasons.
 
+**ELECTRE I (outranking)** uses the same constraints, normalisation and weights:
+- concordance C(a,b) = share of the total weight where *a* is at least as good as *b*;
+- discordance D(a,b) = largest lead of *b* over *a* on a single criterion (values are in [0, 1]);
+- *a* outranks *b* when C(a,b) ≥ c and D(a,b) ≤ d (defaults c = 0.70, d = 0.30, adjustable in the UI);
+- ranking by net flow = number of phones outranked − number of phones that outrank it; phones that no other phone outranks are flagged "best choice".
+
+A hand-computed example is documented in `server/tests/electre.test.js`. Design documents: `docs/cahier-des-charges.md`, `docs/conception/`.
+
 ## Run everything with Docker
 ```bash
 docker compose up -d --build --wait
 ```
-Open http://localhost:5000, then run the smoke test:
+Open http://localhost:5000, then run the smoke test.
+SQL scripts in `db/init/` run in order (`001_…`, `002_…`) the first time the database volume is created. To apply a new script to an existing database, either run it by hand or start again from the sample data with `docker compose down -v`.
+
+Smoke test:
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts/smoke.ps1 -BaseUrl http://localhost:5000
 ```
@@ -60,7 +79,7 @@ Git workflow: `feature/*` → PR → `dev` → PR → `main` (protected) → tag
 
 ## Run the API locally (without Docker for the API)
 ```bash
-docker run -d --name pw-mysql -e MYSQL_ROOT_PASSWORD=rootpw -e MYSQL_DATABASE=phonewise -e MYSQL_USER=phonewise -e MYSQL_PASSWORD=phonewise -p 3306:3306 -v "$(pwd)/db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro" mysql:8.4
+docker run -d --name pw-mysql -e MYSQL_ROOT_PASSWORD=rootpw -e MYSQL_DATABASE=phonewise -e MYSQL_USER=phonewise -e MYSQL_PASSWORD=phonewise -p 3306:3306 -v "$(pwd)/db/init:/docker-entrypoint-initdb.d:ro" mysql:8.4
 cd server
 cp .env.example .env
 npm install
@@ -76,5 +95,5 @@ cd server && npm test
 ## Roadmap
 - **v1.0.0**: catalogue, authentication, admin CRUD, Docker, 3 Jenkins pipelines
 - **v1.1.0**: personalised multi-criteria recommendation (SAW) with explanations
-- **v1.2.0**: ELECTRE outranking method, comparison, favourites
-- **v2.0.0**: ML service (fair-price prediction, clustering), evaluation
+- **v1.2.0**: ELECTRE I and SAW/ELECTRE comparison, comparator, favourites, input validation, session expiry, new visual design
+- **v1.3.0**: recommendation history, catalogue sorting and pagination (~50 models), user profile, brand management and admin dashboard
