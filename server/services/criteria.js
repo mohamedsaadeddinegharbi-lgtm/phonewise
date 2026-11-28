@@ -73,6 +73,15 @@ function applyConstraints(catalogue, prefs) {
 
 // Schéma de validation du corps de POST /api/recommendations (voir middleware/validate.js)
 const preferencesSchema = {
+  method: { type: 'enum', values: ['SAW', 'ELECTRE', 'BOTH'], label: 'Méthode' },
+  thresholds: {
+    type: 'object',
+    label: 'Seuils',
+    schema: {
+      c: { type: 'number', min: 0.5, max: 1, label: 'Seuil de concordance' },
+      d: { type: 'number', min: 0, max: 1, label: 'Seuil de discordance' },
+    },
+  },
   budget: { type: 'number', min: 1, label: 'Budget' },
   os: { type: 'enum', values: ['Android', 'iOS'], label: 'Système' },
   require5g: { type: 'boolean', label: '5G obligatoire' },
