@@ -99,3 +99,55 @@ describe('POST /api/recommendations', () => {
     expect(res.body.results[0]).toHaveProperty('reasons');
   });
 });
+
+describe('POST /api/recommendations – méthodes', () => {
+  const withCatalogue = () => db.query.mockResolvedValueOnce([catalogue]);
+  beforeEach(() => db.query.mockReset());
+
+  it('SAW par défaut (compatibilité)', async () => {
+    withCatalogue();
+    const res = await postReco({});
+    expect(res.status).toBe(200);
+    expect(res.body.method).toMatch(/SAW/);
+  });
+
+  it('ELECTRE avec les seuils par défaut', async () => {
+    withCatalogue();
+    const res = await postReco({ method: 'ELECTRE' });
+    expect(res.status).toBe(200);
+    expect(res.body.parameters).toEqual({ c: 0.7, d: 0.3 });
+  });
+
+  it('ELECTRE complète un seuil partiel', async () => {
+    withCatalogue();
+    const res = await postReco({ method: 'ELECTRE', thresholds: { c: 0.8 } });
+    expect(res.body.parameters).toEqual({ c: 0.8, d: 0.3 });
+  });
+
+  it('BOTH renvoie les deux classements et les téléphones communs', async () => {
+    withCatalogue();
+    const res = await postReco({ method: 'BOTH' });
+    expect(res.status).toBe(200);
+    expect(Object.keys(res.body).sort()).toEqual(['common', 'electre', 'saw']);
+    const sawIds = res.body.saw.results.map((p) => p.id);
+    const electreIds = res.body.electre.results.map((p) => p.id);
+    res.body.common.forEach((id) => { expect(sawIds).toContain(id); expect(electreIds).toContain(id); });
+    expect(db.query).toHaveBeenCalledTimes(1); // catalogue chargé une seule fois
+  });
+
+  it('refuse une méthode inconnue et un seuil hors bornes', async () => {
+    expect((await postReco({ method: 'TOPSIS' })).body.field).toBe('method');
+    const res = await postReco({ method: 'ELECTRE', thresholds: { c: 0.2 } });
+    expect(res.status).toBe(400);
+    expect(res.body.field).toBe('thresholds.c');
+  });
+
+  it('ELECTRE avec tous les poids à 0', async () => {
+    withCatalogue();
+    const zero = { performance: 0, camera: 0, battery: 0, display: 0, storage: 0, price: 0 };
+    const res = await postReco({ method: 'ELECTRE', weights: zero });
+    expect(res.status).toBe(200);
+    expect(res.body.results.length).toBeGreaterThan(0);
+    res.body.results.forEach((p) => expect(Number.isNaN(p.netFlow)).toBe(false));
+  });
+});
