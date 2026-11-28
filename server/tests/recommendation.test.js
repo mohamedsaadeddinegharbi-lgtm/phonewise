@@ -6,7 +6,8 @@ const request = require('supertest');
 const jwt = require('jsonwebtoken');
 const db = require('../config/db');
 const app = require('../app');
-const { recommend, validatePreferences } = require('../services/recommendationService');
+const { recommend } = require('../services/sawService');
+const { normalizePreferences } = require('../services/criteria');
 
 const phone = (id, overrides) => ({
   id, brand: 'B', model: `P${id}`, os: 'Android', price_tnd: 1000, release_year: 2024, ram_gb: 8,
@@ -21,19 +22,31 @@ const catalogue = [
   phone(4, { model: 'Basique', ram_gb: 3, storage_gb: 64, battery_mah: 4500, main_camera_mp: 13, price_tnd: 400 }),
 ];
 
-const prefs = (body) => validatePreferences(body).prefs;
+const prefs = (body) => normalizePreferences(body);
+const userToken = () => jwt.sign({ id: 1, username: 'u', role: 'user' }, 'test-secret');
+const postReco = (body) => request(app).post('/api/recommendations').set('Authorization', `Bearer ${userToken()}`).send(body);
 
-describe('validatePreferences', () => {
+describe('préférences', () => {
   it('applique un poids par défaut de 3', () => {
     expect(prefs({}).weights.camera).toBe(3);
   });
 
-  it('refuse un poids hors de 0..5', () => {
-    expect(validatePreferences({ weights: { camera: 9 } }).error).toMatch(/camera/);
+  it('refuse un poids hors de 0..5 (400)', async () => {
+    const res = await postReco({ weights: { camera: 9 } });
+    expect(res.status).toBe(400);
+    expect(res.body.field).toBe('weights.camera');
   });
 
-  it('refuse un budget négatif', () => {
-    expect(validatePreferences({ budget: -10 }).error).toBeDefined();
+  it('refuse un budget négatif (400)', async () => {
+    const res = await postReco({ budget: -10 });
+    expect(res.status).toBe(400);
+    expect(res.body.field).toBe('budget');
+  });
+
+  it('refuse un système inconnu (400)', async () => {
+    const res = await postReco({ os: 'Windows' });
+    expect(res.status).toBe(400);
+    expect(res.body.field).toBe('os');
   });
 });
 

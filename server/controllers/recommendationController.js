@@ -1,12 +1,11 @@
 const Phone = require('../models/phoneModel');
-const { recommend, validatePreferences } = require('../services/recommendationService');
+const { normalizePreferences } = require('../services/criteria');
+const { recommend } = require('../services/sawService');
 
 // POST /api/recommendations
-// Corps : { budget, os, require5g, weights: { performance, camera, battery, display, storage, price } }
+// Corps (déjà validé par le middleware) : { budget, os, require5g, weights: { performance, camera, ... } }
 async function getRecommendations(req, res) {
-  const { prefs, error } = validatePreferences(req.body || {});
-  if (error) return res.status(400).json({ message: error });
-
+  const prefs = normalizePreferences(req.valid.body);
   const catalogue = await Phone.findAll();
   return res.json(recommend(catalogue, prefs));
 }
