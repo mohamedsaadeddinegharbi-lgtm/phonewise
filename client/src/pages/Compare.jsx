@@ -2,7 +2,7 @@
 // Les identifiants sont lus dans l'URL (/compare?ids=3,7,12) : la comparaison est partageable.
 // Pour chaque ligne, la meilleure valeur est surlignée.
 import { useEffect, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { api } from '../api.js';
 import { formatPrice } from '../utils/format.js';
 import { bestIndexes } from '../utils/compare.js';
@@ -26,18 +26,29 @@ export default function Compare() {
   const [params] = useSearchParams();
   const ids = params.get('ids') || '';
   const { toggle, isSelected } = useCompare();
+  const navigate = useNavigate();
   const [phones, setPhones] = useState(null);
 
+  // Retirer un téléphone : on met à jour la sélection ET l'adresse de la page
+  const removePhone = (id) => {
+    if (isSelected(id)) toggle(id);
+    const rest = phones.map((p) => p.id).filter((x) => x !== id);
+    navigate(`/compare?ids=${rest.join(',')}`, { replace: true });
+  };
+
   useEffect(() => {
+    let cancelled = false; // évite qu'une ancienne réponse écrase une plus récente
     setPhones(null);
-    if (!ids) { setPhones([]); return; }
+    if (!ids) { setPhones([]); return undefined; }
     api.getPhones({ ids })
       .then((list) => {
+        if (cancelled) return;
         // On garde l'ordre choisi par l'utilisateur
         const order = ids.split(',').map((x) => Number(x.trim()));
         setPhones([...list].sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id)));
       })
-      .catch(() => setPhones([])); // ids mal formés (400) : même message que « pas assez de téléphones »
+      .catch(() => { if (!cancelled) setPhones([]); }); // ids mal formés (400) : même message que « pas assez de téléphones »
+    return () => { cancelled = true; };
   }, [ids]);
 
   if (!phones) return <p className="text-muted">Chargement…</p>;
@@ -73,13 +84,11 @@ export default function Compare() {
                   <th scope="col" key={p.id} className="text-center">
                     <div className="small text-muted fw-normal">{p.brand}</div>
                     <Link to={`/phones/${p.id}`} className="fw-bold text-decoration-none">{p.model}</Link>
-                    {isSelected(p.id) && (
-                      <div>
-                        <button type="button" className="btn btn-link btn-sm text-muted p-0" onClick={() => toggle(p.id)}>
-                          retirer de la sélection
-                        </button>
-                      </div>
-                    )}
+                    <div>
+                      <button type="button" className="btn btn-link btn-sm text-muted p-0" onClick={() => removePhone(p.id)}>
+                        retirer
+                      </button>
+                    </div>
                   </th>
                 ))}
               </tr>

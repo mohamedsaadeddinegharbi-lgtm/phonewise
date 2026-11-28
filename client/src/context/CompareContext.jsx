@@ -1,6 +1,7 @@
 // Sélection des téléphones à comparer (3 au maximum), partagée par toutes les pages.
 // Elle est conservée dans localStorage pour survivre à un rafraîchissement.
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { useAuth } from './AuthContext.jsx';
 
 export const MAX_COMPARE = 3;
 const KEY = 'phonewise_compare';
@@ -19,6 +20,13 @@ function readStored() {
 export function CompareProvider({ children }) {
   const [ids, setIds] = useState(readStored);
   const [message, setMessage] = useState('');
+  const [messageId, setMessageId] = useState(0); // change à chaque avertissement : relance le minuteur
+  const { isAuthenticated } = useAuth();
+
+  // À la déconnexion, la sélection est vidée (elle ne passe pas à l'utilisateur suivant)
+  useEffect(() => {
+    if (!isAuthenticated) { setIds([]); setMessage(''); }
+  }, [isAuthenticated]);
 
   useEffect(() => {
     localStorage.setItem(KEY, JSON.stringify(ids));
@@ -29,19 +37,20 @@ export function CompareProvider({ children }) {
     if (!message) return undefined;
     const timer = setTimeout(() => setMessage(''), 4000);
     return () => clearTimeout(timer);
-  }, [message]);
+  }, [message, messageId]);
 
   const toggle = useCallback((id) => {
-    setMessage('');
-    setIds((current) => {
-      if (current.includes(id)) return current.filter((x) => x !== id);
-      if (current.length >= MAX_COMPARE) {
-        setMessage(`Vous pouvez comparer ${MAX_COMPARE} téléphones au maximum`);
-        return current;
-      }
-      return [...current, id];
-    });
-  }, []);
+    if (ids.includes(id)) {
+      setMessage('');
+      setIds(ids.filter((x) => x !== id));
+    } else if (ids.length >= MAX_COMPARE) {
+      setMessage(`Vous pouvez comparer ${MAX_COMPARE} téléphones au maximum`);
+      setMessageId((n) => n + 1);
+    } else {
+      setMessage('');
+      setIds([...ids, id]);
+    }
+  }, [ids]);
 
   const value = useMemo(() => ({
     ids,
