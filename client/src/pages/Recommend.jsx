@@ -18,10 +18,20 @@ const CRITERIA = [
 
 const LEVELS = ['Sans importance', 'Très peu', 'Peu', 'Moyen', 'Important', 'Essentiel'];
 
+// Méthodes présentées du point de vue de l'utilisateur ; le nom technique reste affiché en petit
 const METHODS = [
-  { key: 'SAW', label: 'SAW', hint: 'Somme pondérée : un score sur 100 pour chaque téléphone' },
-  { key: 'ELECTRE', label: 'ELECTRE I', hint: 'Surclassement : un téléphone est retenu s’il bat les autres sur assez de critères, sans gros point faible' },
-  { key: 'BOTH', label: 'Comparer les deux', hint: 'Les deux classements côte à côte' },
+  {
+    key: 'SAW', label: 'Meilleur compromis', tech: 'SAW',
+    hint: 'Un score sur 100 pour chaque téléphone : un point fort peut compenser un point faible.',
+  },
+  {
+    key: 'ELECTRE', label: 'Sans point faible', tech: 'ELECTRE I',
+    hint: 'Les téléphones s’affrontent deux à deux : un gros point faible élimine un modèle, même s’il brille ailleurs.',
+  },
+  {
+    key: 'BOTH', label: 'Comparer les deux', tech: 'SAW + ELECTRE',
+    hint: 'Les deux classements côte à côte : un modèle présent dans les deux est un choix sûr.',
+  },
 ];
 
 const INITIAL = {
@@ -93,7 +103,10 @@ export default function Recommend() {
                   <span key={m.key} className="d-contents">
                     <input type="radio" className="btn-check" name="method" id={`m-${m.key}`} autoComplete="off"
                       checked={prefs.method === m.key} onChange={() => setPrefs({ ...prefs, method: m.key })} />
-                    <label className="btn btn-outline-primary btn-sm flex-fill" htmlFor={`m-${m.key}`}>{m.label}</label>
+                    <label className="btn btn-outline-primary btn-sm flex-fill method-option" htmlFor={`m-${m.key}`}>
+                      <span className="d-block fw-semibold">{m.label}</span>
+                      <span className="d-block method-tech">{m.tech}</span>
+                    </label>
                   </span>
                 ))}
               </div>
@@ -104,7 +117,7 @@ export default function Recommend() {
                   <div className="mt-2">
                     <label className="form-label mb-0" htmlFor="t-c">
                       Seuil de concordance c = <strong>{prefs.thresholds.c.toFixed(2)}</strong>
-                      <span className="text-muted"> (part minimale des critères en accord)</span>
+                      <span className="text-muted"> (part minimale des critères où il doit faire au moins aussi bien)</span>
                     </label>
                     <input id="t-c" type="range" className="form-range" min="0.5" max="1" step="0.05"
                       value={prefs.thresholds.c} onChange={(e) => setThreshold('c', e.target.value)} />
@@ -224,11 +237,11 @@ export default function Recommend() {
               </div>
               <div className="row g-3">
                 <div className="col-xl-6">
-                  <h2 className="h6 fw-bold">SAW <span className="text-muted fw-normal">· somme pondérée</span></h2>
+                  <h2 className="h6 fw-bold">Meilleur compromis <span className="text-muted fw-normal">· SAW, somme pondérée</span></h2>
                   <RecommendationList result={result.data.saw} method="SAW" highlightIds={result.data.common} compact />
                 </div>
                 <div className="col-xl-6">
-                  <h2 className="h6 fw-bold">ELECTRE I <span className="text-muted fw-normal">· surclassement</span></h2>
+                  <h2 className="h6 fw-bold">Sans point faible <span className="text-muted fw-normal">· ELECTRE I, surclassement</span></h2>
                   <RecommendationList result={result.data.electre} method="ELECTRE" highlightIds={result.data.common} compact />
                 </div>
               </div>
