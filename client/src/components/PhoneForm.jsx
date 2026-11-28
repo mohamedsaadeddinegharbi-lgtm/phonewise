@@ -3,7 +3,7 @@ import { useState } from 'react';
 
 const EMPTY = {
   brand_id: '', model: '', os: 'Android', price_tnd: '', release_year: '', ram_gb: '',
-  storage_gb: '', battery_mah: '', main_camera_mp: '', screen_inches: '', refresh_rate_hz: '', has_5g: false, image_url: '',
+  storage_gb: '', battery_mah: '', main_camera_mp: '', screen_inches: '', refresh_rate_hz: '', has_5g: false, image_url: '', screen_resolution: '',
 };
 
 const NUMBER_FIELDS = [
@@ -79,6 +79,15 @@ export default function PhoneForm({ initial, brands, onSubmit, submitLabel }) {
           />
         </div>
       ))}
+      <div className="col-md-3">
+        <label className="form-label" htmlFor="screen_resolution">Définition de l’écran</label>
+        <select id="screen_resolution" name="screen_resolution" className="form-select" value={form.screen_resolution} onChange={handleChange}>
+          <option value="">Non renseignée</option>
+          <option value="HD">HD+</option>
+          <option value="FHD">Full HD+</option>
+          <option value="QHD">Quad HD+</option>
+        </select>
+      </div>
       <div className="col-md-9">
         <label className="form-label" htmlFor="image_url">Photo (adresse de l’image)</label>
         <input

@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api } from '../api.js';
-import { formatPrice } from '../utils/format.js';
+import { formatPrice, resolutionLabel } from '../utils/format.js';
 import FavoriteButton from '../components/FavoriteButton.jsx';
 import CompareButton from '../components/CompareButton.jsx';
 import PhoneVisual from '../components/PhoneVisual.jsx';
@@ -17,6 +17,7 @@ const SPECS = [
   ['🔋', 'Batterie', (p) => p.battery_mah && `${p.battery_mah} mAh`],
   ['📷', 'Appareil photo', (p) => p.main_camera_mp && `${p.main_camera_mp} MP`],
   ['📱', 'Écran', (p) => p.screen_inches && `${p.screen_inches} pouces`],
+  ['🔍', 'Définition', (p) => resolutionLabel(p.screen_resolution)],
   ['🖥️', 'Rafraîchissement', (p) => p.refresh_rate_hz && `${p.refresh_rate_hz} Hz`],
   ['📶', '5G', (p) => (p.has_5g ? 'Oui' : 'Non')],
 ];
