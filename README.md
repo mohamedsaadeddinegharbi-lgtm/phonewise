@@ -69,7 +69,7 @@ powershell -ExecutionPolicy Bypass -File scripts/smoke.ps1 -BaseUrl http://local
 ## CI/CD (Jenkins)
 | Pipeline | Trigger | Jenkinsfile |
 |---|---|---|
-| Build & Smoke | Pull Request to `dev` | `jenkins/Jenkinsfile.pr` |
+| Build & Smoke | Pull Request to `dev` (and release PR to `main`) | `jenkins/Jenkinsfile.pr` |
 | Full build | push on `dev` | `jenkins/Jenkinsfile.dev` |
 | Versioned build | tag `vX.Y.Z` | `jenkins/Jenkinsfile.release` |
 
