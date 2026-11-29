@@ -82,8 +82,9 @@ def cleanup(List images) {
     bat(returnStatus: true, script: 'docker image prune -f')
 }
 
-// Rapport de pipeline : statut de chaque stage + résultat global
-def writeReport(String pipelineName, List stages) {
+// Rapport de pipeline : statut de chaque stage + résultat global.
+// show = false : le fichier est écrit sans être affiché (le rapport final n'est affiché qu'une fois, dans post)
+def writeReport(String pipelineName, List stages, boolean show = true) {
     def lines = []
     lines << 'RAPPORT DE PIPELINE - PhoneWise'
     lines << "Pipeline : ${pipelineName}"
@@ -105,7 +106,9 @@ def writeReport(String pipelineName, List stages) {
     def failed = results.values().any { it.startsWith('FAILED') }
     lines << "RESULTAT GLOBAL : ${failed ? 'FAILED' : 'PASSED'}"
     writeFile file: 'reports/pipeline-report.txt', text: lines.join('\r\n') + '\r\n'
-    echo lines.join('\n')
+    if (show) {
+        echo lines.join('\n')
+    }
 }
 
 return this

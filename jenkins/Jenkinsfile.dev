@@ -70,7 +70,7 @@ pipeline {
             steps {
                 script {
                     common.track('Archive Artifacts') {
-                        common.writeReport('Build complet (push dev)', STAGES)
+                        common.writeReport('Build complet (push dev)', STAGES, false)
                         archiveArtifacts artifacts: 'reports/**', fingerprint: true
                     }
                 }
