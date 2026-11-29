@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.1]
+### Added
+- Request logging: one line per HTTP request (method, URL, status code, duration), visible with `docker compose logs app`.
+
+### Fixed
+- Runtime Docker image: `server/utils` is now copied into the final stage (the container failed to start without it; caught by the PR pipeline before the merge).
+
 ## [1.2.0]
 ### Added
 - ELECTRE I outranking method (concordance, discordance, adjustable thresholds c and d), net-flow ranking and explanations.
