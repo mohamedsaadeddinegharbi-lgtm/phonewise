@@ -83,7 +83,7 @@ pipeline {
             steps {
                 script {
                     common.track('Archive Artifacts') {
-                        common.writeReport("Build & Smoke (Pull Request vers ${env.CHANGE_TARGET})", STAGES)
+                        common.writeReport("Build & Smoke (Pull Request vers ${env.CHANGE_TARGET})", STAGES, false)
                         archiveArtifacts artifacts: 'reports/**', fingerprint: true
                     }
                 }

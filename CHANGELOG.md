@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.3.0]
+### Added
+- Versioned build: the tested image is pushed to Docker Hub (`<user>/phonewise:vX.Y.Z` and `latest`) after the smoke test.
+
+### Changed
+- The PR pipeline also validates release pull requests to `main`.
+- The pipeline report is printed once, at the end of each build.
+- Docker build: npm cache mount (`--mount=type=cache`) and download retries, so a dependency change no longer fails on a network reset.
+
 ## [1.2.1]
 ### Added
 - Request logging: one line per HTTP request (method, URL, status code, duration), visible with `docker compose logs app`.
