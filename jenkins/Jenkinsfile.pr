@@ -1,12 +1,13 @@
-// Pipeline 1 : BUILD & SMOKE sur Pull Request vers dev.
+// Pipeline 1 : BUILD & SMOKE sur Pull Request vers dev (et vers main pour les releases).
 // Job Jenkins : Multibranch Pipeline "phonewise-pr" (découverte des Pull Requests uniquement).
-// Objectif : vérifier rapidement qu'une branche feature peut être fusionnée dans dev.
+// Objectif : vérifier rapidement qu'une branche feature peut être fusionnée dans dev,
+// puis qu'une branche release/x.y.z peut être fusionnée dans main.
 def common = null
 def STAGES = ['Checkout', 'Setup', 'Build (Node 22)', 'Build (Node 24)', 'Run (Docker)', 'Smoke Test', 'Archive Artifacts', 'Cleanup']
 
-// Seules les PR qui ciblent dev sont construites (les PR dev -> main sont ignorées)
-def prToDev() {
-    return env.CHANGE_TARGET == 'dev'
+// Seules les PR qui ciblent dev ou main sont construites (les autres sont ignorées)
+def targetChecked() {
+    return env.CHANGE_TARGET in ['dev', 'main']
 }
 
 pipeline {
@@ -33,8 +34,8 @@ pipeline {
         stage('Checkout') {
             steps {
                 script {
-                    if (!prToDev()) {
-                        echo "PR #${env.CHANGE_ID} cible '${env.CHANGE_TARGET}' : ce pipeline ne traite que les PR vers dev."
+                    if (!targetChecked()) {
+                        echo "PR #${env.CHANGE_ID} cible '${env.CHANGE_TARGET}' : ce pipeline ne traite que les PR vers dev ou main."
                         currentBuild.result = 'NOT_BUILT'
                         return
                     }
@@ -51,12 +52,12 @@ pipeline {
         }
 
         stage('Setup') {
-            when { expression { prToDev() } }
+            when { expression { targetChecked() } }
             steps { script { common.track('Setup') { common.setup() } } }
         }
 
         stage('Build') {
-            when { expression { prToDev() } }
+            when { expression { targetChecked() } }
             parallel {
                 stage('Build (Node 22)') {
                     steps { script { common.track('Build (Node 22)') { common.buildImage('22', env.IMG_NODE22) } } }
@@ -68,21 +69,21 @@ pipeline {
         }
 
         stage('Run (Docker)') {
-            when { expression { prToDev() } }
+            when { expression { targetChecked() } }
             steps { script { common.track('Run (Docker)') { common.runApp() } } }
         }
 
         stage('Smoke Test') {
-            when { expression { prToDev() } }
+            when { expression { targetChecked() } }
             steps { script { common.track('Smoke Test') { common.smokeTest() } } }
         }
 
         stage('Archive Artifacts') {
-            when { expression { prToDev() } }
+            when { expression { targetChecked() } }
             steps {
                 script {
                     common.track('Archive Artifacts') {
-                        common.writeReport('Build & Smoke (Pull Request vers dev)', STAGES)
+                        common.writeReport("Build & Smoke (Pull Request vers ${env.CHANGE_TARGET})", STAGES)
                         archiveArtifacts artifacts: 'reports/**', fingerprint: true
                     }
                 }
@@ -90,7 +91,7 @@ pipeline {
         }
 
         stage('Cleanup') {
-            when { expression { prToDev() } }
+            when { expression { targetChecked() } }
             steps { script { common.track('Cleanup') { common.cleanup([env.IMG_NODE22, env.IMG_NODE24]) } } }
         }
     }
@@ -103,7 +104,7 @@ pipeline {
                         common.cleanup([env.IMG_NODE22, env.IMG_NODE24])
                         common.results['Cleanup'] = 'PASSED (post)'
                     }
-                    common.writeReport('Build & Smoke (Pull Request vers dev)', STAGES)
+                    common.writeReport("Build & Smoke (Pull Request vers ${env.CHANGE_TARGET})", STAGES)
                     archiveArtifacts artifacts: 'reports/**', allowEmptyArchive: true
                 }
             }
