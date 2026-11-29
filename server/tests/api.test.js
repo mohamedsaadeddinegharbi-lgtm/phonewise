@@ -231,3 +231,13 @@ describe('Lien vers la page officielle', () => {
     expect(db.query.mock.calls[0][0]).toMatch(/p\.official_url/);
   });
 });
+
+describe('Marques', () => {
+  it('GET /api/brands renvoie la liste avec un cache d’une heure', async () => {
+    db.query.mockResolvedValueOnce([[{ id: 1, name: 'Samsung' }]]);
+    const res = await request(app).get('/api/brands');
+    expect(res.status).toBe(200);
+    expect(res.body[0].name).toBe('Samsung');
+    expect(res.headers['cache-control']).toBe('public, max-age=3600');
+  });
+});
