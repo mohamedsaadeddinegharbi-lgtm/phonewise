@@ -6,6 +6,7 @@ const cors = require('cors');
 const { health } = require('./controllers/healthController');
 const errorHandler = require('./middleware/errorHandler');
 const requestLogger = require('./utils/requestLogger');
+const cacheFor = require('./middleware/cacheControl');
 
 const app = express();
 
@@ -17,7 +18,7 @@ app.use(requestLogger);   // une ligne de journal par requête (visible avec doc
 app.get('/api/health', health);
 app.use('/api/auth', require('./routes/authRoutes'));
 app.use('/api/phones', require('./routes/phoneRoutes'));
-app.use('/api/brands', require('./routes/brandRoutes'));
+app.use('/api/brand', cacheFor(3600), require('./routes/brandRoutes'));   // les marques changent rarement : cache 1 h
 app.use('/api/recommendations', require('./routes/recommendationRoutes'));
 app.use('/api/favorites', require('./routes/favoriteRoutes'));
 app.use('/api', (req, res) => res.status(404).json({ message: 'Route API inconnue' }));
