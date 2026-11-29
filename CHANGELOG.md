@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.1]
+### Added
+- `GET /api/brands` is cached for one hour (`Cache-Control: public, max-age=3600`), with an automated test (102 tests).
+
+### Fixed
+- Brand route typo (`/api/brand`) caught by the PR pipeline smoke test before the merge (PR #7, build 1 FAILED, build 2 PASSED).
+
 ## [1.3.0]
 ### Added
 - Versioned build: the tested image is pushed to Docker Hub (`<user>/phonewise:vX.Y.Z` and `latest`) after the smoke test.
