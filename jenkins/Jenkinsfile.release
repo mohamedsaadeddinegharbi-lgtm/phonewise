@@ -88,7 +88,7 @@ pipeline {
                             ) > reports\\release\\release-notes.txt
                         '''
                         bat 'copy docker-compose.yml reports\\release\\ > nul && xcopy db\\init reports\\release\\db\\init\\ /I /Y > nul'
-                        common.writeReport("Build versionne (tag ${env.TAG_NAME})", STAGES)
+                        common.writeReport("Build versionne (tag ${env.TAG_NAME})", STAGES, false)
                         archiveArtifacts artifacts: 'reports/**', fingerprint: true
                     }
                 }
