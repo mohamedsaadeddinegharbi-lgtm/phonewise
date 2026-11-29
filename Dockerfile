@@ -43,6 +43,7 @@ COPY server/middleware ./middleware
 COPY server/models ./models
 COPY server/routes ./routes
 COPY server/services ./services
+COPY server/utils ./utils
 COPY --from=client-build /app/client/dist /app/public
 # Ne pas exécuter l'application en root
 USER node
