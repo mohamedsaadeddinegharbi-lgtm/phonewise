@@ -3,28 +3,37 @@
 # La version de Node est un paramètre : le pipeline construit l'image en parallèle avec Node 22 et Node 24.
 ARG NODE_VERSION=22
 
+# ---------- Base des étapes de build ----------
+# npm réessaie les téléchargements en cas de coupure réseau (ECONNRESET).
+FROM node:${NODE_VERSION}-alpine AS base
+ENV npm_config_fetch_retries=5 \
+    npm_config_fetch_retry_mintimeout=10000 \
+    npm_config_fetch_retry_maxtimeout=60000
+
 # ---------- Étape 1 : build du front React ----------
-FROM node:${NODE_VERSION}-alpine AS client-build
+FROM base AS client-build
 WORKDIR /app/client
 # On copie d'abord package*.json : tant que les dépendances ne changent pas,
 # Docker réutilise la couche "npm ci" en cache (build beaucoup plus rapide).
+# Le cache npm (/root/.npm) est partagé entre les builds : si les dépendances changent,
+# seuls les paquets manquants sont téléchargés.
 COPY client/package*.json ./
-RUN npm ci --no-audit --no-fund
+RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --no-fund
 COPY client/ ./
 RUN npm run build
 
 # ---------- Étape 2 : dépendances de production du serveur ----------
-FROM node:${NODE_VERSION}-alpine AS server-deps
+FROM base AS server-deps
 WORKDIR /app/server
 COPY server/package*.json ./
-RUN npm ci --omit=dev --no-audit --no-fund
+RUN --mount=type=cache,target=/root/.npm npm ci --omit=dev --no-audit --no-fund
 
 # ---------- Étape 3 (optionnelle) : tests automatisés de l'API ----------
 # Utilisée par le pipeline avec : docker build --target test .
-FROM node:${NODE_VERSION}-alpine AS test
+FROM base AS test
 WORKDIR /app/server
 COPY server/package*.json ./
-RUN npm ci --no-audit --no-fund
+RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --no-fund
 COPY server/ ./
 RUN npm test
 
