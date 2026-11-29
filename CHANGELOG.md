@@ -7,6 +7,7 @@
 ### Changed
 - The PR pipeline also validates release pull requests to `main`.
 - The pipeline report is printed once, at the end of each build.
+- Docker build: npm cache mount (`--mount=type=cache`) and download retries, so a dependency change no longer fails on a network reset.
 
 ## [1.2.1]
 ### Added
