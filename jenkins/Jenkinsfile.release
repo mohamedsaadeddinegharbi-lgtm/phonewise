@@ -1,8 +1,8 @@
 // Pipeline 3 : BUILD VERSIONNÉ, déclenché par un tag vX.Y.Z (ex. v1.0.0).
 // Job Jenkins : Multibranch Pipeline "phonewise-release" (découverte des tags uniquement).
-// Produit l'image phonewise:<version> et archive les artefacts de la version.
+// Produit l'image phonewise:<version>, la publie sur Docker Hub et archive les artefacts de la version.
 def common = null
-def STAGES = ['Checkout', 'Setup', 'Build (Node 22)', 'Build (Node 24)', 'Test', 'Run (Docker)', 'Smoke Test', 'Archive Artifacts', 'Cleanup']
+def STAGES = ['Checkout', 'Setup', 'Build (Node 22)', 'Build (Node 24)', 'Test', 'Run (Docker)', 'Smoke Test', 'Push (Docker Hub)', 'Archive Artifacts', 'Cleanup']
 
 pipeline {
     agent any
@@ -71,6 +71,43 @@ pipeline {
 
         stage('Smoke Test') {
             steps { script { common.track('Smoke Test') { common.smokeTest() } } }
+        }
+
+        // Publication de l'image testée sur Docker Hub (identifiant Jenkins "dockerhub-creds", comme au TP3).
+        // Seule une image qui a passé les tests et le smoke test est publiée.
+        stage('Push (Docker Hub)') {
+            steps {
+                script {
+                    common.track('Push (Docker Hub)') {
+                        withCredentials([usernamePassword(credentialsId: 'dockerhub-creds',
+                                                          usernameVariable: 'DOCKERHUB_USER',
+                                                          passwordVariable: 'DOCKERHUB_PASS')]) {
+                            try {
+                                // Le mot de passe passe par stdin (jamais en argument ni dans le log)
+                                bat 'powershell -NoProfile -Command "$env:DOCKERHUB_PASS | docker login -u $env:DOCKERHUB_USER --password-stdin"'
+                                bat '''
+                                    docker tag %RELEASE_IMAGE% %DOCKERHUB_USER%/phonewise:%TAG_NAME%
+                                    docker tag %RELEASE_IMAGE% %DOCKERHUB_USER%/phonewise:latest
+                                    docker push %DOCKERHUB_USER%/phonewise:%TAG_NAME%
+                                    docker push %DOCKERHUB_USER%/phonewise:latest
+                                '''
+                                bat '''
+                                    (
+                                      echo Image publiee sur Docker Hub :
+                                      echo   %DOCKERHUB_USER%/phonewise:%TAG_NAME%
+                                      echo   %DOCKERHUB_USER%/phonewise:latest
+                                      echo.
+                                      echo Recuperation : docker pull %DOCKERHUB_USER%/phonewise:%TAG_NAME%
+                                    ) > reports\\release\\dockerhub.txt
+                                '''
+                            } finally {
+                                bat(returnStatus: true, script: 'docker logout')
+                                bat(returnStatus: true, script: 'docker image rm %DOCKERHUB_USER%/phonewise:%TAG_NAME% %DOCKERHUB_USER%/phonewise:latest')
+                            }
+                        }
+                    }
+                }
+            }
         }
 
         stage('Archive Artifacts') {

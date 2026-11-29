@@ -75,6 +75,7 @@ powershell -ExecutionPolicy Bypass -File scripts/smoke.ps1 -BaseUrl http://local
 
 Stages: Checkout → Setup → Build (Node 22 ‖ Node 24, in parallel) → Test → Run (Docker) → Smoke Test → Archive Artifacts → Cleanup.
 Artifacts: build logs, test log, smoke results, pipeline report (status of each stage), release bundle.
+Versioned build only: after the smoke test, the image is pushed to Docker Hub as `<user>/phonewise:vX.Y.Z` and `<user>/phonewise:latest` (Jenkins credential `dockerhub-creds`).
 
 Git workflow: `feature/*` → PR → `dev` → PR → `main` (protected) → tag `vX.Y.Z`.
 
