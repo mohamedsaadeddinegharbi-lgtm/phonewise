@@ -5,11 +5,13 @@ const express = require('express');
 const cors = require('cors');
 const { health } = require('./controllers/healthController');
 const errorHandler = require('./middleware/errorHandler');
+const requestLogger = require('./utils/requestLogger');
 
 const app = express();
 
 app.use(cors());          // autorise le front (port 5173 en développement) à appeler l'API
 app.use(express.json());  // remplit req.body à partir du JSON envoyé
+app.use(requestLogger);   // une ligne de journal par requête (visible avec docker compose logs)
 
 // --- API ---
 app.get('/api/health', health);
