@@ -8,6 +8,8 @@ const { phoneSchemas: s } = ctrl;
 
 // Lecture : publique
 router.get('/', validate({ query: s.listQuery }), a(ctrl.list));
+// Placée avant '/:id' : sinon Express prendrait « display » pour un identifiant
+router.get('/display', validate({ query: s.displayQuery }), a(ctrl.listByDisplay));
 router.get('/:id', validate({ params: s.idParam }), a(ctrl.getOne));
 
 // Écriture : jeton valide + rôle admin
