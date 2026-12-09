@@ -29,6 +29,24 @@ async function findAll({ brand, os, maxPrice, q, ids } = {}) {
   return rows;
 }
 
+// Filtre écran uniquement : définition minimale (HD < FHD < QHD) et fréquence minimale (Hz).
+// FIELD() donne le rang d'une valeur dans la liste : HD = 1, FHD = 2, QHD = 3 (0 si la définition est inconnue).
+async function findByDisplay({ minResolution, minHz } = {}) {
+  const where = [];
+  const params = [];
+  if (minResolution) {
+    where.push("FIELD(p.screen_resolution, 'HD', 'FHD', 'QHD') >= FIELD(?, 'HD', 'FHD', 'QHD')");
+    params.push(minResolution);
+  }
+  if (minHz) {
+    where.push('p.refresh_rate_hz >= ?');
+    params.push(minHz);
+  }
+  const sql = `${SELECT_PHONE} ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY p.refresh_rate_hz DESC, p.price_tnd`;
+  const [rows] = await db.query(sql, params);
+  return rows;
+}
+
 async function findById(id) {
   const [rows] = await db.query(`${SELECT_PHONE} WHERE p.id = ?`, [id]);
   return rows[0] || null;
@@ -58,4 +76,4 @@ async function remove(id) {
   return result.affectedRows > 0;
 }
 
-module.exports = { findAll, findById, create, update, remove, FIELDS, SELECT_PHONE };
+module.exports = { findAll, findByDisplay, findById, create, update, remove, FIELDS, SELECT_PHONE };

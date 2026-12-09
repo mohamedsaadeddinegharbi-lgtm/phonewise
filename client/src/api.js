@@ -51,6 +51,12 @@ export const api = {
     const qs = params.toString();
     return request(`/phones${qs ? `?${qs}` : ''}`);
   },
+  // Filtre écran uniquement : { minResolution: 'HD' | 'FHD' | 'QHD', minHz: 90 }
+  getPhonesByDisplay: ({ minResolution, minHz } = {}) => {
+    const params = new URLSearchParams(Object.entries({ minResolution, minHz }).filter(([, v]) => v !== '' && v != null));
+    const qs = params.toString();
+    return request(`/phones/display${qs ? `?${qs}` : ''}`);
+  },
   getPhone: (id) => request(`/phones/${id}`),
   createPhone: (phone) => request('/phones', { method: 'POST', body: phone }),
   updatePhone: (id, phone) => request(`/phones/${id}`, { method: 'PUT', body: phone }),
