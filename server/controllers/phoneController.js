@@ -42,10 +42,20 @@ const phoneSchemas = {
     q: { type: 'string', maxLength: 100, label: 'Recherche' },
     ids: { type: 'intList', max: 3, label: 'Téléphones à comparer' },
   },
+  // Filtre écran : seuls ces deux paramètres sont acceptés (les autres sont ignorés)
+  displayQuery: {
+    minResolution: { type: 'enum', values: ['HD', 'FHD', 'QHD'], label: 'Définition minimale' },
+    minHz: { type: 'int', min: 1, max: 65535, label: 'Fréquence minimale (Hz)' },
+  },
 };
 
 async function list(req, res) {
   res.json(await Phone.findAll(req.valid.query));
+}
+
+// GET /api/phones/display?minResolution=FHD&minHz=120
+async function listByDisplay(req, res) {
+  res.json(await Phone.findByDisplay(req.valid.query));
 }
 
 async function getOne(req, res) {
@@ -69,4 +79,4 @@ async function remove(req, res) {
   return res.status(204).end();
 }
 
-module.exports = { list, getOne, create, update, remove, phoneSchemas };
+module.exports = { list, listByDisplay, getOne, create, update, remove, phoneSchemas };

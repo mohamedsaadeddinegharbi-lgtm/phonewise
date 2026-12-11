@@ -31,6 +31,7 @@ Full-stack project (React + Express + MySQL) delivered through a Jenkins CI/CD p
 | POST | `/api/auth/register`, `/api/auth/login` | public, returns a JWT |
 | GET | `/api/auth/me` | authenticated |
 | GET | `/api/phones?brand=&os=&maxPrice=&q=&ids=` | public (`ids`: 1 to 3 comma-separated ids, for the comparator) |
+| GET | `/api/phones/display?minResolution=&minHz=` | public (screen filter: minimum definition HD/FHD/QHD and refresh rate) |
 | GET | `/api/phones/:id` | public |
 | POST / PUT / DELETE | `/api/phones[/:id]` | admin |
 | GET | `/api/brands` | public |

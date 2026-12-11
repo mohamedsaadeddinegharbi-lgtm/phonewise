@@ -14,6 +14,7 @@ $checks = @(
     @{ Name = 'Liste des smartphones';               Path = '/api/phones';          Expect = '"model"' },
     @{ Name = 'Filtre budget';                        Path = '/api/phones?maxPrice=1000'; Expect = '[' },
     @{ Name = 'Liste des marques';                    Path = '/api/brands';          Expect = '"name"' },
+    @{ Name = 'Filtre ecran (120 Hz)';                Path = '/api/phones/display?minHz=120'; Expect = '"model"' },
     @{ Name = 'Front React (index.html)';             Path = '/';                    Expect = '<div id="root">' },
     @{ Name = 'Route protegee sans jeton -> 401';     Path = '/api/auth/me';         Status = 401 }
 )
