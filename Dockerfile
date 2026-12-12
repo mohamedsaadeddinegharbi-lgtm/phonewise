@@ -57,6 +57,7 @@ COPY --from=client-build /app/client/dist /app/public
 # Ne pas exécuter l'application en root
 USER node
 EXPOSE 5000
+LABEL demo="G03B"
 HEALTHCHECK --interval=10s --timeout=3s --start-period=10s --retries=5 \
   CMD wget -qO- http://127.0.0.1:5000/api/health || exit 1
 CMD ["node", "server.js"]

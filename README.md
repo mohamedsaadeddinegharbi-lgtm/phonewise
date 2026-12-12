@@ -59,12 +59,12 @@ A hand-computed example is documented in `server/tests/electre.test.js`. Design 
 ```bash
 docker compose up -d --build --wait
 ```
-Open http://localhost:5000, then run the smoke test.
+Open http://localhost:5080, then run the smoke test.
 SQL scripts in `db/init/` run in order (`001_…`, `002_…`) the first time the database volume is created. To apply a new script to an existing database, either run it by hand or start again from the sample data with `docker compose down -v`.
 
 Smoke test:
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts/smoke.ps1 -BaseUrl http://localhost:5000
+powershell -ExecutionPolicy Bypass -File scripts/smoke.ps1 -BaseUrl http://localhost:5080
 ```
 
 ## CI/CD (Jenkins)

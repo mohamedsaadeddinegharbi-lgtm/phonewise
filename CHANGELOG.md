@@ -1,9 +1,13 @@
 # Changelog
 
-## [Unreleased]
+## [1.4.0]
 ### Added
 - Screen filter: `GET /api/phones/display?minResolution=FHD&minHz=120` returns the phones with at least this definition (HD < FHD < QHD) and refresh rate, fastest screens first; "Screen filter" panel in the catalogue (5 tests).
 - Smoke test: new check on `/api/phones/display?minHz=120` (7 checks).
+- Docker image label `demo=G03B`.
+
+### Changed
+- Docker Compose publishes the app on port 5080 by default (`APP_PORT`), README updated.
 
 ## [1.3.1]
 ### Added
